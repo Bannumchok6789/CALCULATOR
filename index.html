@@ -605,7 +605,7 @@ window.BNMultiSourceV6 = (() => {
     <p class="login-error" id="loginError" role="alert" aria-live="polite"></p>
   </form>
 </main>
-<main class="container" id="siteApp" hidden><aside class="workspace-nav"><div class="workspace-brand-block"><div class="glass-logo" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none"><path d="M7 23 24 8l17 15M12 21v19h24V21" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="19" y="24" width="10" height="10" rx="1" fill="currentColor"/></svg></div><div class="nav-brand">บ้านนำโชค6789</div><p class="nav-sub">Workspace</p><div class="workspace-version">Version 21.0 · Calculator</div></div><nav aria-label="เมนูหลัก"><a class="nav-current" href="#calcForm" aria-current="page"><svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M7 7h10M8 11h1m3 0h1m3 0h1M8 15h1m3 0h1m3 0h1"/></svg>สูตรคำนวณ</a><div class="tool-link-grid" aria-label="เปิดหน้าเครื่องมือเพิ่มเติม">
+<main class="container" id="siteApp" hidden><aside class="workspace-nav"><div class="workspace-brand-block"><div class="glass-logo" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none"><path d="M7 23 24 8l17 15M12 21v19h24V21" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="19" y="24" width="10" height="10" rx="1" fill="currentColor"/></svg></div><div class="nav-brand">บ้านนำโชค6789</div><p class="nav-sub">Workspace</p><div class="workspace-version">Version 21.2 · Calculator</div></div><nav aria-label="เมนูหลัก"><a class="nav-current" href="#calcForm" aria-current="page"><svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M7 7h10M8 11h1m3 0h1m3 0h1M8 15h1m3 0h1m3 0h1"/></svg>สูตรคำนวณ</a><div class="tool-link-grid" aria-label="เปิดหน้าเครื่องมือเพิ่มเติม">
   <a class="reset" href="./hanoi.html" target="_blank" rel="noopener noreferrer"><svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></svg>ใบเปิด 3 ฮานอย</a>
   <a class="reset" href="./stockmarket.html" target="_blank" rel="noopener noreferrer"><svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="13" width="4" height="8" rx="1"/><rect x="10" y="8" width="4" height="13" rx="1"/><rect x="17" y="3" width="4" height="18" rx="1"/></svg>ใบเปิดหุ้น</a>
   <a class="reset" id="statisticsLink" href="./Statistics.html" target="_blank" rel="noopener noreferrer"><svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-7 4 4 8-9m-6 0h6v6"/></svg>สูตรสถิติ</a>
@@ -695,15 +695,33 @@ window.BNMultiSourceV6 = (() => {
 (()=>{
 const endpoint='https://calculator-engine.potae-crazy.workers.dev/', gate=document.getElementById('loginGate'), app=document.getElementById('siteApp'), form=document.getElementById('loginForm'), error=document.getElementById('loginError'), pin=document.getElementById('loginPassword'), submit=document.getElementById('loginSubmit');
 let token='', epoch=0, timer, last=0;
+const DEVICE_ID_KEY='BN_CALCULATOR_DEVICE_ID_V21';
+function getDeviceId(){
+  try{
+    let id=localStorage.getItem(DEVICE_ID_KEY);
+    if(id&&/^[a-f0-9]{32}$/.test(id))return id;
+    id=[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join('');
+    localStorage.setItem(DEVICE_ID_KEY,id);
+    return id;
+  }catch{
+    // Private browsing without persistent storage counts as a separate device/login.
+    if(!getDeviceId.fallback)getDeviceId.fallback=[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join('');
+    return getDeviceId.fallback;
+  }
+}
 function lock(message=''){epoch++;token='';clearTimeout(timer);app.hidden=true;gate.hidden=false;pin.value='';error.textContent=message;window.dispatchEvent(new Event('bn-tg-admin-invalidated'));}
-function touch(){if(!token)return;if(Date.now()-last>=300000){lock('กรุณาเข้าสู่ระบบใหม่');return;}last=Date.now();clearTimeout(timer);timer=setTimeout(()=>lock('ไม่ได้ใช้งานเกิน 5 นาที'),300000);}
+const IDLE_TIMEOUT_MS=30*60*1000; // 30 minutes of inactivity
+function touch(){if(!token)return;if(Date.now()-last>=IDLE_TIMEOUT_MS){lock('กรุณาเข้าสู่ระบบใหม่');return;}last=Date.now();clearTimeout(timer);timer=setTimeout(()=>lock('ไม่ได้ใช้งานเกิน 30 นาที'),IDLE_TIMEOUT_MS);}
 for(const ev of ['pointerdown','keydown','touchstart','scroll'])document.addEventListener(ev,touch,{passive:true,capture:true});
-async function request(action,extra={},auth=token){const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json',...(auth?{Authorization:'Bearer '+auth}:{})},body:JSON.stringify({action,...extra}),cache:'no-store',credentials:'omit'});const data=await response.json();if(!response.ok||!data.ok){if(response.status===401&&action!=='login')lock('เซสชันหมดอายุ กรุณาเข้าสู่ระบบใหม่');throw Error(data.error||'เชื่อมต่อไม่สำเร็จ');}return data.result;}
+async function request(action,extra={},auth=token){const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json',...(auth?{Authorization:'Bearer '+auth}:{})},body:JSON.stringify({action,...extra}),cache:'no-store',credentials:'omit'});const data=await response.json();if(!response.ok||!data.ok){if(response.status===401&&action!=='login')lock(data.error||'เซสชันหมดอายุ กรุณาเข้าสู่ระบบใหม่');throw Error(data.error||'เชื่อมต่อไม่สำเร็จ');}return data.result;}
 window.bnCalc=async(action,extra)=>{if(!token||app.hidden)throw Error('กรุณาเข้าสู่ระบบ');const e=epoch;const result=await request(action,extra);if(e!==epoch)throw Error('เซสชันเปลี่ยนแล้ว');return result;};
-window.bnTgAdmin={logout:()=>lock()};document.getElementById('logoutBtn').addEventListener('click',()=>lock());
+function logout(){const oldToken=token;lock();if(oldToken)request('logout',{},oldToken).catch(()=>{});}
+window.bnTgAdmin={logout};document.getElementById('logoutBtn').addEventListener('click',logout);
+// Detect replacement by device #3 even if the user is idle on device #1.
+setInterval(()=>{if(token&&!app.hidden){const active=token;request('session',{},active).catch(()=>{});}},15000);
 pin.addEventListener('input',()=>pin.value=pin.value.replace(/\D/g,'').slice(0,6));
-form.addEventListener('submit',async e=>{e.preventDefault();if(submit.disabled)return;submit.disabled=true;error.textContent='';try{const v=await request('login',{pin:pin.value},'');token=v.token;last=Date.now();pin.value='';gate.hidden=true;app.hidden=false;touch();}catch(e){error.textContent=e.message;pin.value='';}finally{submit.disabled=false;}});
-window.addEventListener('pageshow',()=>{if(token&&Date.now()-last>=300000)lock('กรุณาเข้าสู่ระบบใหม่');});
+form.addEventListener('submit',async e=>{e.preventDefault();if(submit.disabled)return;submit.disabled=true;error.textContent='';try{const v=await request('login',{pin:pin.value,deviceId:getDeviceId()},'');token=v.token;last=Date.now();pin.value='';gate.hidden=true;app.hidden=false;touch();}catch(e){error.textContent=e.message;pin.value='';}finally{submit.disabled=false;}});
+window.addEventListener('pageshow',()=>{if(token&&Date.now()-last>=IDLE_TIMEOUT_MS)lock('กรุณาเข้าสู่ระบบใหม่');});
 })();
 </script>
 <script>
