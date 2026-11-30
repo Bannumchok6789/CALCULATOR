@@ -591,7 +591,9 @@ window.BNMultiSourceV6 = (() => {
   return {pick,history,isExternal};
 })();
 </script>
-</head>
+<style id="abbreviationSearch214">
+#bnAliasChoices{display:flex;flex-wrap:wrap;gap:7px;margin:7px 0 2px}#bnAliasChoices[hidden]{display:none!important}#bnAliasChoices button{border:1px solid #ffffffcb;background:linear-gradient(135deg,#ffffffd4,#dbeafa90);border-radius:13px;padding:8px 11px;cursor:pointer;color:#25384a;font:500 13px Prompt,system-ui,sans-serif;min-height:38px;max-width:100%;white-space:normal;text-align:left}#bnAliasChoices button:focus-visible{outline:2px solid #397bb9;outline-offset:2px}
+</style></head>
 <body>
 <main class="container login-panel" id="loginGate" aria-label="เข้าสู่ระบบ">
   <div class="glass-logo" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none"><path d="M7 23 24 8l17 15M12 21v19h24V21" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="19" y="24" width="10" height="10" rx="1" fill="currentColor"/></svg></div><h1 class="login-brand">บ้านนำโชค6789</h1>
@@ -605,7 +607,7 @@ window.BNMultiSourceV6 = (() => {
     <p class="login-error" id="loginError" role="alert" aria-live="polite"></p>
   </form>
 </main>
-<main class="container" id="siteApp" hidden><aside class="workspace-nav"><div class="workspace-brand-block"><div class="glass-logo" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none"><path d="M7 23 24 8l17 15M12 21v19h24V21" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="19" y="24" width="10" height="10" rx="1" fill="currentColor"/></svg></div><div class="nav-brand">บ้านนำโชค6789</div><p class="nav-sub">Workspace</p><div class="workspace-version">Version 21.3 · Calculator</div></div><nav aria-label="เมนูหลัก"><a class="nav-current" href="#calcForm" aria-current="page"><svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M7 7h10M8 11h1m3 0h1m3 0h1M8 15h1m3 0h1m3 0h1"/></svg>สูตรคำนวณ</a><div class="tool-link-grid" aria-label="เปิดหน้าเครื่องมือเพิ่มเติม">
+<main class="container" id="siteApp" hidden><aside class="workspace-nav"><div class="workspace-brand-block"><div class="glass-logo" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none"><path d="M7 23 24 8l17 15M12 21v19h24V21" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="19" y="24" width="10" height="10" rx="1" fill="currentColor"/></svg></div><div class="nav-brand">บ้านนำโชค6789</div><p class="nav-sub">Workspace</p><div class="workspace-version">Version 21.4.1 · Calculator</div></div><nav aria-label="เมนูหลัก"><a class="nav-current" href="#calcForm" aria-current="page"><svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M7 7h10M8 11h1m3 0h1m3 0h1M8 15h1m3 0h1m3 0h1"/></svg>สูตรคำนวณ</a><div class="tool-link-grid" aria-label="เปิดหน้าเครื่องมือเพิ่มเติม">
   <a class="reset" href="./hanoi.html" target="_blank" rel="noopener noreferrer"><svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></svg>ใบเปิด 3 ฮานอย</a>
   <a class="reset" href="./stockmarket.html" target="_blank" rel="noopener noreferrer"><svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="13" width="4" height="8" rx="1"/><rect x="10" y="8" width="4" height="13" rx="1"/><rect x="17" y="3" width="4" height="18" rx="1"/></svg>ใบเปิดหุ้น</a>
   <a class="reset" id="statisticsLink" href="./Statistics.html" target="_blank" rel="noopener noreferrer"><svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-7 4 4 8-9m-6 0h6v6"/></svg>สูตรสถิติ</a>
@@ -613,7 +615,7 @@ window.BNMultiSourceV6 = (() => {
 </div></nav><div class="nav-footer"><button type="button" id="logoutBtn" class="login-logout"><svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 17l5-5-5-5m5 5H3m10-9h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg>ออกจากระบบ</button></div></aside><div class="workspace-main">
 <header class="workspace-heading"><div class="heading-copy"><p class="heading-kicker">CALCULATION WORKSPACE</p><h1>สูตรคำนวณหวย</h1><p class="brand-subtitle">บ้านนำโชค6789 <span aria-hidden="true">·</span> พื้นที่ทำงานวิเคราะห์ตัวเลข</p></div><div class="login-userbar"><span>เข้าสู่ระบบ: BN001</span></div></header>
 <form id="calcForm">
-<div class="lottery-search"><label for="lotteryName">ค้นหาชื่อหวย</label><input id="lotteryName" type="search" autocomplete="off" spellcheck="false" placeholder="ค้นหาชื่อหวย..."><p class="name-feedback" id="nameFeedback" aria-live="polite" hidden></p></div>
+<div class="lottery-search"><label for="lotteryName">ค้นหาชื่อหวย</label><input id="lotteryName" type="search" autocomplete="off" spellcheck="false" placeholder="พิมพ์ชื่อหวยหรือตัวย่อ เช่น ลปตช"><p class="name-feedback" id="nameFeedback" aria-live="polite" hidden></p></div>
 <button class="reset" type="button" id="resetBtn">รีเซ็ต</button>
 <div class="matched-lottery" aria-live="polite"><div class="matched-name" id="matchedName">—</div><div class="matched-note" id="matchedNote" hidden></div>
 <section class="history-section" id="latestDraw" hidden aria-label="ข้อมูลหวย">
@@ -787,6 +789,35 @@ const lotteryNames = [
 const flags = {'ฮานอย':'🇻🇳','ลาว':'🇱🇦','นิเคอิ':'🇯🇵','หุ้นจีน':'🇨🇳','ฮั่งเส็ง':'🇭🇰','หุ้นไทย':'🇹🇭','หวยรัฐบาลไทย':'🇹🇭','ออมสิน':'🇹🇭','ธ.ก.ส.':'🇹🇭','หุ้นอินเดีย':'🇮🇳','อังกฤษ':'🇬🇧','สิงคโปร์':'🇸🇬','ดาวโจนส์':'🇺🇸'};
 function normalized(s) {return s.toLowerCase().replace(/วีไอพี/g,'vip').replace(/[\s._\-()]/g,'').replace(/์/g,'').replace(/สิงค์/g,'สิง').trim();}
 
+// รายการตัวย่อจากตาราง TG_AUTO_51_names.xlsm (แผ่น รายชื่อ TG), 56 รายการ
+const bnLotteryAbbreviations = [["ลปตช","ลาวประตูชัย"],["ลสตภ","ลาวสันติภาพ"],["ปชชล","ประชาชนลาว"],["ลอต","ลาว Extra"],["นชว","นิเคอิ VIP เช้า"],["นช","นิเคอิเช้า"],["นอซ","ฮานอยอาเซียน"],["จช","จีน VIP เช้า"],["จชว","จีนเช้า"],["ลทว","ลาว TV"],["ฮชว","ฮั่งเส็ง VIP เช้า"],["ฮช","ฮั่งเส็งเช้า"],["ลพ","ลาวพิเศษ"],["นอด","ฮานอย HD"],["ตวว","ไต้หวัน VIP"],["ตว","ไต้หวัน"],["นสต","ฮานอยสตาร์"],["กล","เกาหลี VIP"],["กลว","เกาหลี"],["นบว","นิเคอิ VIP บ่าย"],["นบ","นิเคอิบ่าย"],["ลอด","ลาว HD"],["จบ","จีนบ่าย"],["จบว","จีน VIP บ่าย"],["นทว","ฮานอย TV"],["ฮบ","ฮั่งเส็งบ่าย"],["ฮบว","ฮั่งเส็ง VIP บ่าย"],["ลสต","ลาวสตาร์"],["สคป","สิงคโปร์"],["สคปว","สิงคโปร์ VIP"],["ทย","ไทยเย็น"],["อด","อินเดีย"],["นกช","ฮานอยกาชาด"],["นฉก","ฮานอยเฉพาะกิจ"],["นพ","ฮานอยพิเศษ"],["นป","ฮานอยปกติ"],["นว","ฮานอย VIP"],["ลส","ลาวสามัคคี"],["ลพน","ลาวพัฒนา"],["ลอซ","ลาวอาเซียน"],["ลว","ลาว VIP"],["ลสว","ลาวสามัคคี VIP"],["อกว","อังกฤษ VIP"],["ลสตว","ลาวสตาร์ VIP"],["นอต","ฮานอย Extra"],["รซ","รัสเซีย"],["ยรมว","เยอรมัน VIP"],["ลกช","ลาวกาชาด"],["อก","อังกฤษ"],["ยรม","เยอรมัน"],["รซว","รัสเซีย VIP"],["ดจว","ดาวโจนส์ VIP"],["ดจ","ดาวโจนส์"],["รทบ","หวยรัฐบาลไทย"],["อส","หวยออมสิน"],["ธกส","หวย ธ.ก.ส."]];
+function bnAliasCandidates(raw){
+  const q=normalized(String(raw||'').trim());
+  if(!q)return [];
+  return [...new Set(bnLotteryAbbreviations.filter(([abbr])=>normalized(abbr)===q).map(([,name])=>name))];
+}
+function bnResolvedQuery(raw){
+  const choices=bnAliasCandidates(raw);
+  return choices.length===1?choices[0]:raw;
+}
+const bnAliasChoices=document.createElement('div');
+bnAliasChoices.id='bnAliasChoices';bnAliasChoices.hidden=true;
+bnAliasChoices.setAttribute('aria-label','เลือกหวยจากตัวย่อที่ซ้ำกัน');
+lotteryInput.insertAdjacentElement('afterend',bnAliasChoices);
+function bnRenderAliasChoices(raw){
+  const choices=bnAliasCandidates(raw);
+  bnAliasChoices.replaceChildren();
+  bnAliasChoices.hidden=choices.length<2;
+  if(choices.length<2)return false;
+  for(const name of choices){
+    const b=document.createElement('button');b.type='button';b.textContent=name;
+    b.addEventListener('click',()=>{lotteryInput.value=name;lotteryInput.dispatchEvent(new Event('input',{bubbles:true}));lotteryInput.focus();});
+    bnAliasChoices.append(b);
+  }
+  return true;
+}
+
+
 // จัดชื่อให้อ่านง่าย: ประเภทก่อนชื่อ โดยไม่เติมคำซ้ำ และไม่เปลี่ยนชื่อสำหรับการดึงฐานข้อมูล
 function lotteryCategory(raw){
   const name=cleanLotteryName(raw).trim();
@@ -818,7 +849,8 @@ function lookupGroup(raw){
 function inSelectedGroup(raw){return true;} // จัดกลุ่มภายในอัตโนมัติ ไม่ให้ผู้ใช้ต้องเลือก
 function editDistance(a,b){const prev=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){let diag=prev[0];prev[0]=i;for(let j=1;j<=b.length;j++){const old=prev[j];prev[j]=Math.min(prev[j]+1,prev[j-1]+1,diag+(a[i-1]===b[j-1]?0:1));diag=old;}}return prev[b.length];}
 function findLottery(input){
-  const query=normalized(searchLotteryName(input));
+  if(bnAliasCandidates(input).length>1)return null;
+  const query=normalized(searchLotteryName(bnResolvedQuery(input)));
   if(!query)return null;
   const vip=query.includes('vip'), afternoon=query.includes('บ่าย'),morning=query.includes('เช้า');
   let best=null,bestScore=-Infinity;
@@ -880,9 +912,9 @@ function thaiDrawKind(raw){
   return '';
 }
 function bestRemoteMatch(raw,rows){
-  const q=normalized(searchLotteryName(raw)),vip=q.includes('vip'),aft=q.includes('บ่าย'),morn=q.includes('เช้า');
+  const q=normalized(searchLotteryName(bnResolvedQuery(raw))),vip=q.includes('vip'),aft=q.includes('บ่าย'),morn=q.includes('เช้า');
   if(q.length<2)return null;
-  const queryKind=thaiDrawKind(raw);
+  const queryKind=thaiDrawKind(bnResolvedQuery(raw));
   let best=null,score=-999;
   for(const row of rows){
     const name=cleanLotteryName(row.lottery_name||''),n=normalized(searchLotteryName(name));
@@ -897,7 +929,7 @@ function bestRemoteMatch(raw,rows){
     // คำว่า "พิเศษ" เป็นส่วนหนึ่งของชื่อสลากออมสินได้ ไม่ใช้เป็นรอบหวย
     if(special.some(v=>!(queryKind==='gsb'&&v==='พิเศษ')&&q.includes(v)!==n.includes(v)))continue;
     const aliases=[n];
-    const local=findLottery(raw);
+    const local=findLottery(bnResolvedQuery(raw));
     if(local&&normalized(local)===n)aliases.push(q);
     for(const v of aliases){
       const dist=editDistance(q,v);
@@ -918,13 +950,13 @@ async function lookupWinTool(raw,token,revision){
   try{
     const directory=await fetchDirectory();
     if(token!==externalRequest||revision!==manualRevision)return;
-    const match=window.BNMultiSourceV6.pick(raw,directory,bestRemoteMatch);
+    const match=window.BNMultiSourceV6.pick(bnResolvedQuery(raw),directory,bestRemoteMatch);
     if(!match){nameFeedback.textContent='ไม่พบชื่อหวยในฐานข้อมูล — สามารถกรอกเลขเองได้';return;}
     const lotteryName=String(match.lottery_name),lotteryKey=String(match.lottery_key);
     externalMatch=cleanLotteryName(lotteryName);
     updateStatisticsDestination();
     // แสดงธงชาติของหวยที่ค้นพบหน้าชื่อและหลังชื่อ โดยไม่แก้ชื่อหวยในฐานข้อมูล
-    const matchFlag=lotteryFlag(lotteryName)||lotteryFlag(raw)||(String(match.lottery_icon||'').match(/[\u{1F1E6}-\u{1F1FF}]{2}/u)||[])[0]||'';
+    const matchFlag=lotteryFlag(lotteryName)||lotteryFlag(bnResolvedQuery(raw))||(String(match.lottery_icon||'').match(/[\u{1F1E6}-\u{1F1FF}]{2}/u)||[])[0]||'';
     setMatchedNameWithFlag(formatLotteryName(lotteryName),matchFlag);
     matchedNote.hidden=true;matchedNote.textContent='';
     nameFeedback.textContent='';
@@ -984,6 +1016,8 @@ function updateName(){
   nameFeedback.textContent='';
   topInput.value='';downInput.value='';clearResults();
   const revision=manualRevision;
+  const aliasAmbiguous=bnRenderAliasChoices(raw);
+  if(aliasAmbiguous){nameFeedback.textContent='ตัวย่อนี้มี 2 รายการ กรุณาเลือกชื่อด้านบน';return;}
   if(raw.length>=2)searchTimer=setTimeout(()=>lookupWinTool(raw,token,revision),400);
 }
 lotteryInput.addEventListener('input',()=>{manualRevision++;updateName();clearResults();hint.textContent='';});
