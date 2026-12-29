@@ -532,64 +532,81 @@ html.night body::before{background-color:#202b36;background-blend-mode:multiply}
 }
 </style><script>
 /* V6 website source adapter: exact external name only; no fuzzy cross-source merge. */
-window.BNMultiSourceV6 = (() => {
-  const catalog = [["thai-government", "สลากกินแบ่งรัฐบาล"], ["lao-lottery", "ลาวพัฒนา"], ["gsb-lottery", "ออมสิน"], ["hanoi-morning", "ฮานอยเช้า"], ["hanoi-asean", "ฮานอยอาเซียน"], ["hanoi-star", "ฮานอยสตาร์"], ["hanoi-tv", "ฮานอยทีวี"], ["hanoi-redcross", "ฮานอยกาชาด"], ["hanoi-adhoc", "ฮานอยเฉพาะกิจ"], ["hanoi-svip", "ฮานอย SVIP"], ["hanoi-special", "ฮานอยพิเศษ"], ["hanoi-union", "ฮานอยสามัคคี"], ["hanoi-normal", "ฮานอยปกติ"], ["hanoi-vip", "ฮานอย VIP"], ["hanoi-develop", "ฮานอยพัฒนา"], ["hanoi-4d", "ฮานอย 4D"], ["hanoi-late", "ฮานอยดึก"], ["hanoi-extra", "ฮานอย Extra"], ["lao-patuxay", "ลาวประตูชัย"], ["lao-santipap", "ลาวสันติภาพ"], ["lao-citizen", "ประชาชนลาว"], ["lao-extra", "ลาว Extra"], ["lao-morning", "ลาวเช้า"], ["lao-development-morning", "ลาวพัฒนาเช้า"], ["lao-development-morning-vip", "ลาวพัฒนาเช้า VIP"], ["lao-tv", "ลาวทีวี"], ["lao-mungkung", "ลาวมั่งคั่ง"], ["lao-special-midday", "ลาวพิเศษรอบเที่ยง"], ["lao-special", "ลาวพิเศษ"], ["lao-plus", "ลาวพลัส"], ["lao-development-midday", "ลาวพัฒนาเที่ยง"], ["lao-sabaidee", "ลาวสบายดี"], ["lao-kaownah", "ลาวก้าวหน้า"], ["lao-hd", "ลาว HD"], ["lao-jaroen", "ลาวเจริญ"], ["lao-nakhonluang", "ลาวนครหลวง"], ["lao-munkong", "ลาวมั่นคง"], ["lao-star", "ลาวสตาร์"], ["lao-niyom", "ลาวนิยม"], ["lao-rumruay", "ลาวร่ำรวย"], ["lao-mongkol", "ลาวมงคล"], ["lao-super", "ลาวซูเปอร์"], ["lao-asean", "ลาวอาเซียน"], ["lao-rungreung", "ลาวรุ่งเรือง"], ["lao-vip", "ลาว VIP"], ["lao-union-vip", "ลาวสามัคคี VIP"], ["lao-star-vip", "ลาวสตาร์ VIP"], ["lao-aiyara", "ลาวไอยรา"], ["lao-redcross", "ลาวกาชาด"]];
+window.BNDataCenter3 = (() => {
+
   const norm = x => String(x || '').normalize('NFC').toLowerCase().replace(/[\u{1F1E6}-\u{1F1FF}]{2}/gu,'').replace(/^\s*(?:ผลหวย|หวย)\s*/,'').replace(/ฮานอย/g,'นอย').replace(/วีไอพี/g,'vip').replace(/ทีวี/g,'tv').replace(/[\s._\-()]/g,'').replace(/์/g,'').trim();
-  const aliases = {'hanoi-late':['ฮานอยรอบดึก'],'lao-special-midday':['ลาวพิเศษเที่ยง'],'thai-government':['หวยรัฐบาลไทย','รัฐบาลไทย'],'gsb-lottery':['สลากออมสินพิเศษ'],'lao-lottery':['หวยลาวพัฒนา']};
-  const cache = new Map(), pending = new Map();
-  let pauseUntil=0;
+
+
+
   function pick(raw, rows, fallback) {
     const q=norm(raw);
     const exact=rows.filter(r=>norm(r.lottery_name)===q);
     if(exact.length===1)return exact[0];
     if(exact.length>1)return null;
-    const ext=catalog.filter(([slug,name])=>[slug,name,...(aliases[slug]||[])].some(v=>norm(v)===q));
-    if(ext.length===1){const [slug,name]=ext[0];
-      // Prefer a uniquely named WinTool row even when the query is the external slug.
-      const same=rows.filter(r=>norm(r.lottery_name)===norm(name));
-      if(same.length===1)return same[0];
-      if(same.length>1)return null;
-      return {lottery_key:'external:'+slug,lottery_name:name};
-    }
-    return ext.length>1?null:fallback(raw,rows);
+    if(['ไทย','รบท','รัฐบาล','สลากกินแบ่งรัฐบาล','รัฐบาลไทย'].includes(q))return rows.find(r=>r.lottery_key==='thai_government')||null;
+    return fallback(raw,rows);
   }
-  function isExternal(key){return String(key).startsWith('external:');}
-  async function history(key,primary){
-    if(!isExternal(key))return primary('lottery_results?select=draw_date,top3,bottom2&lottery_key=eq.'+encodeURIComponent(key)+'&order=draw_date.desc&limit=30');
-    const slug=key.slice(9),hit=cache.get(slug);
-    if(hit&&Date.now()-hit.at<300000)return hit.rows;
-    if(pending.has(slug))return pending.get(slug);
-    if(Date.now()<pauseUntil)throw Error('ผลหวย.com อยู่ในช่วงพัก API');
-    const task=(async()=>{
-      const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),9000);
-      try{
-        const res=await fetch('https://xn--t3cmiit.com/api/public/results?lottery='+encodeURIComponent(slug)+'&limit=20',{signal:ctrl.signal});
-        if(res.status===429){const raw=res.headers.get('Retry-After')||''; const seconds=/^\d+$/.test(raw)?Number(raw):(Date.parse(raw)-Date.now())/1000;pauseUntil=Date.now()+Math.max(300,Number.isFinite(seconds)?seconds:900)*1000;throw Error('ผลหวย.com จำกัดการเรียก API (429)');}
-        if(!res.ok)throw Error('ผลหวย.com HTTP '+res.status);
-        const data=await res.json();if(!data.success||!Array.isArray(data.data))throw Error('ข้อมูลไม่ถูกต้อง');
-        const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Bangkok',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
-        const getPart=k=>today.find(p=>p.type===k).value;
-        const maxDate=getPart('year')+'-'+getPart('month')+'-'+getPart('day');
-        const unique=new Map();
-        for(const d of data.data){
-          if(d.lottery!==slug||!Array.isArray(d.prizes))continue;
-          const date=String(d.drawDate||'');
-          if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||date>maxDate||!Number.isFinite(Date.parse(date))||new Date(date).toISOString().slice(0,10)!==date)continue;
-          const get=k=>{const p=d.prizes.filter(x=>x.slug===k);return p.length===1&&Array.isArray(p[0].numbers)&&p[0].numbers.length===1?p[0].numbers[0]:null;};
-          const top3=get('three-digit-top'),bottom2=get('two-digit-bottom');
-          if(typeof top3!=='string'||typeof bottom2!=='string'||!/^\d{3}$/.test(top3)||!/^\d{2}$/.test(bottom2))continue;
-          const old=unique.get(date);if(old&&(old.top3!==top3||old.bottom2!==bottom2))throw Error('ผลรางวัลขัดแย้ง');
-          unique.set(date,{draw_date:date,top3,bottom2});
-        }
-        const rows=[...unique.values()].sort((a,b)=>b.draw_date.localeCompare(a.draw_date));
-        if(rows.length<6)throw Error('ข้อมูลย้อนหลังไม่ครบ 6 งวด หรือรูปแบบรางวัลไม่รองรับ');
-        if(!['thai-government','lao-lottery','gsb-lottery'].includes(slug)&&Date.parse(maxDate)-Date.parse(rows[0].draw_date)>86400000)throw Error('ผลรางวัลไม่เป็นปัจจุบัน');
-        cache.set(slug,{at:Date.now(),rows});return rows;
-      }finally{clearTimeout(timer);}
-    })();
-    pending.set(slug,task);try{return await task;}finally{pending.delete(slug);}
+  async function history(key,lab=false){
+    const result=await window.bnCalc('dc3History',{key,lab});
+    if(!Array.isArray(result?.main))throw Error('DC3 ไม่มีประวัติ');
+    return result;
   }
-  return {pick,history,isExternal};
+  let catalog;
+  window.addEventListener('bn-tg-admin-invalidated',()=>{catalog=null;});
+  function directory(){
+    if(!catalog)catalog=window.bnCalc('dc3Directory',{}).then(rows=>{
+      if(!Array.isArray(rows)||!rows.length)throw Error('ไม่พบรายชื่อ DC3');
+      return rows;
+    }).catch(e=>{catalog=null;throw e;});
+    return catalog;
+  }
+  return {pick,history,directory};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 })();
 </script>
 <style id="abbreviationSearch214">
@@ -620,7 +637,7 @@ window.BNMultiSourceV6 = (() => {
 <thead><tr><th scope="col">วันที่</th><th scope="col">3 ตัวบน</th><th scope="col">2 ตัวล่าง</th></tr></thead>
 <tbody><tr id="latestDrawRow"><td></td><td></td><td></td></tr></tbody>
 </table></div>
-<p class="history-credit">แหล่งข้อมูล: <a href="https://wintool37.netlify.app/" target="_blank" rel="noopener noreferrer">WinTool37 — สถิติย้อนหลัง 30 งวด</a> · <a href="https://xn--t3cmiit.com/" target="_blank" rel="noopener noreferrer">ผลหวย.com — ย้อนหลังสูงสุด 20 งวด</a></p>
+<p class="history-credit">บ้านนำโชค · DC3 · MAIN10 / LAB30</p>
 </section>
 </div>
 <p class="hint" id="hint">กรอกตัวเลขเพื่อเริ่มคำนวณ</p>
@@ -739,8 +756,8 @@ const hint = document.getElementById('hint');
 const copyBtns = [document.getElementById('copy1'), document.getElementById('copy23'), document.getElementById('copy13'), document.getElementById('copy4'),document.getElementById('copy5')];
 const resultIds = ['run1','win1','triple1','pair1','run','win','triple','pair2','method1','method2','percentPair','uniqueDigits','f2triple','f2pair','f4run','f4win','f4pair','f4triple','statisticsRun','statisticsWin','statisticsTriple','statisticsPair','runV5','winV5','tripleV5','pairV5'];
 let copyTexts = ['', '', '', '', ''];
-let sourcedDraw = null; // วันที่งวดที่ใช้คำนวณจาก WinTool37 เท่านั้น
-let sourcedHistory = []; // ประวัติวันออกสูงสุด 30 งวด ใช้ตรวจตารางวันออกประจำ
+let sourcedDraw = null; // วันที่งวดที่ใช้คำนวณจาก DC3 เท่านั้น
+let sourcedHistory = []; // ประวัติวันออกสูงสุด 10 งวด ใช้ตรวจตารางวันออกประจำ
 
 
 
@@ -841,7 +858,7 @@ function formatLotteryName(raw){
 function searchLotteryName(raw){
   return cleanLotteryName(raw).replace(/^(?:หุ้น|หวย)\s+/,'').trim();
 }
-// หมวดสำหรับกรองชื่อทั้งรายการในเครื่องและฐานข้อมูล WinTool37
+// หมวดสำหรับกรองชื่อทั้งรายการในเครื่องและฐานข้อมูล DC3
 function lookupGroup(raw){
   const name=cleanLotteryName(raw).replace(/^(?:หุ้น|หวย)\s+/,'').trim();
   const n=normalized(name);
@@ -887,27 +904,27 @@ function updateStatisticsDestination(){
 statisticsLink.addEventListener('click',updateStatisticsDestination);
 lotteryInput.addEventListener('input',updateStatisticsDestination);
 
-// อ่านเฉพาะข้อมูลหวยและผลรางวัลจาก Supabase ของ WinTool37
-// Publishable key เป็นคีย์สาธารณะที่ปรากฏในสคริปต์ต้นทาง ไม่ใช้ secret/service role
-const WINTOOL_DB='https://bixzsnyoqpfhoyrvshnf.supabase.co/rest/v1/';
-const WINTOOL_PUBLIC_KEY='sb_publishable_n5ovnGDXxoLmJMSSX3nOww_lWJBkWxK';
-const WINTOOL_HEADERS={apikey:WINTOOL_PUBLIC_KEY,Accept:'application/json'};
-let remoteDirectoryPromise=null;
+
+
+
+
+
+
 let searchTimer=null;
 let manualRevision=0;
-async function apiRows(path){
-  const ctrl=new AbortController(),timeout=setTimeout(()=>ctrl.abort(),9000);
-  try {
-    const response=await fetch(WINTOOL_DB+path,{headers:WINTOOL_HEADERS,cache:'no-store',signal:ctrl.signal});
-    if(!response.ok)throw new Error('ไม่สามารถอ่านข้อมูลได้ (HTTP '+response.status+')');
-    const rows=await response.json();if(!Array.isArray(rows))throw new Error('รูปแบบข้อมูลไม่ถูกต้อง');
-    return rows;
-  } finally {clearTimeout(timeout);}
-}
-function fetchDirectory(){
-  if(!remoteDirectoryPromise)remoteDirectoryPromise=apiRows('lotteries?select=lottery_key,lottery_name,lottery_icon,is_active&is_active=eq.true&order=lottery_name.asc&limit=500').catch(e=>{remoteDirectoryPromise=null;throw e;});
-  return remoteDirectoryPromise;
-}
+function fetchDirectory(){return window.BNDataCenter3.directory();}
+
+
+
+
+
+
+
+
+
+
+
+
 // แยกหวยรัฐบาล ออมสิน และ ธ.ก.ส. ออกจากตลาดหุ้นไทยอย่างชัดเจน
 function thaiDrawKind(raw){
   const key=normalized(cleanLotteryName(raw)).replace(/^(?:ผลหวย|ผล|หวย)/,'');
@@ -950,13 +967,13 @@ function bestRemoteMatch(raw,rows){
   }
   return score>=50?best:null;
 }
-async function lookupWinTool(raw,token,revision){
+async function lookupDC3(raw,token,revision){
   if(!raw||raw.trim().length<2)return;
   nameFeedback.textContent='';
   try{
     const directory=await fetchDirectory();
     if(token!==externalRequest||revision!==manualRevision)return;
-    const match=window.BNMultiSourceV6.pick(bnResolvedQuery(raw),directory,bestRemoteMatch);
+    const match=window.BNDataCenter3.pick(bnResolvedQuery(raw),directory,bestRemoteMatch);
     if(!match){nameFeedback.textContent='ไม่พบชื่อหวยในฐานข้อมูล — สามารถกรอกเลขเองได้';return;}
     const lotteryName=String(match.lottery_name),lotteryKey=String(match.lottery_key);
     externalMatch=cleanLotteryName(lotteryName);
@@ -966,7 +983,7 @@ async function lookupWinTool(raw,token,revision){
     setMatchedNameWithFlag(formatLotteryName(lotteryName),matchFlag);
     matchedNote.hidden=true;matchedNote.textContent='';
     nameFeedback.textContent='';
-    const rows=await window.BNMultiSourceV6.history(lotteryKey,apiRows);
+    const {main:rows,v5}=await window.BNDataCenter3.history(lotteryKey,true);
     if(token!==externalRequest||revision!==manualRevision)return;
     sourcedHistory=rows.filter(x=>/^\d{3}$/.test(String(x.top3||''))&&/^\d{2}$/.test(String(x.bottom2||''))&&parseDrawDateUTC(x.draw_date)!==null)
       .sort((a,b)=>parseDrawDateUTC(b.draw_date)-parseDrawDateUTC(a.draw_date)).slice(0,30);
@@ -978,12 +995,12 @@ async function lookupWinTool(raw,token,revision){
     nameFeedback.textContent='';
     hint.textContent='';
     showLatestDraw(lotteryName,latest);
-    sourcedDraw={date:String(latest.draw_date||''),top:String(latest.top3),down:String(latest.bottom2)};
+    sourcedDraw={v5,date:String(latest.draw_date||''),top:String(latest.top3),down:String(latest.bottom2)};
     renderResults();
   }catch(err){
     if(token!==externalRequest||revision!==manualRevision)return;
     matchedNote.hidden=true;matchedNote.textContent='';
-    nameFeedback.textContent='ค้นหาออนไลน์ไม่สำเร็จ';
+    nameFeedback.textContent=err.message||'ไม่สามารถอ่าน DC3 ได้';
   }
 }
 function formatLatestDate(date){
@@ -1024,7 +1041,7 @@ function updateName(){
   const revision=manualRevision;
   const aliasAmbiguous=bnRenderAliasChoices(raw);
   if(aliasAmbiguous){nameFeedback.textContent='ตัวย่อนี้มี 2 รายการ กรุณาเลือกชื่อด้านบน';return;}
-  if(raw.length>=2)searchTimer=setTimeout(()=>lookupWinTool(raw,token,revision),400);
+  if(raw.length>=2)searchTimer=setTimeout(()=>lookupDC3(raw,token,revision),400);
 }
 lotteryInput.addEventListener('input',()=>{manualRevision++;updateName();clearResults();hint.textContent='';});
 // ใช้อิโมจิธง Unicode ตามรายการ PiliApp: https://th.piliapp.com/emoji/list/flags/
@@ -1122,15 +1139,15 @@ document.getElementById('resetBtn').addEventListener('click',() => {
 [topInput,downInput].forEach(field => field.addEventListener('input',() => {
   manualRevision++;document.getElementById('latestDraw').hidden=true;field.value = field.value.replace(/\D/g,'');
   // เมื่อผู้ใช้แก้ไข 3 ตัวบน ให้ล้าง 2 ตัวล่างของงวดก่อนทุกครั้ง
-  // ไม่กระทบการเติมผลอัตโนมัติจาก WinTool37 ซึ่งกำหนดค่าทั้งสองช่องโดยตรง
+  // ไม่กระทบการเติมผลอัตโนมัติจาก DC3 ซึ่งกำหนดค่าทั้งสองช่องโดยตรง
   if (field === topInput) downInput.value = '';
   clearResults(); hint.classList.remove('error');
   hint.textContent = 'กรอกตัวเลขเพื่อเริ่มคำนวณ';
   if (field === topInput && topInput.value.length === 3 && downInput.value.length === 0) downInput.focus();
   // Manual input requires an explicit click on the Calculate button.
-  // Only a verified WinTool37 lookup calls renderResults() automatically.
+  // Only a verified DC3 lookup calls renderResults() automatically.
 }));
-// ตรวจวันออกประจำจากประวัติผลย้อนหลังของหวยที่เลือก (สูงสุด 30 งวด)
+// ตรวจวันออกประจำจากประวัติผลย้อนหลังของหวยที่เลือก (สูงสุด 10 งวด)
 // จะไม่เดาวันงวดถัดไป หากข้อมูลยังไม่พอหรือรูปแบบวันออกไม่สม่ำเสมอ
 const DRAW_DAY_MS=86400000;
 function parseDrawDateUTC(raw){
@@ -1252,14 +1269,14 @@ async function renderResults() {
   clearResults();const seq=mainSeq;
   if(!/^\d{3}$/.test(top)||!/^\d{2}$/.test(down))return false;
   hint.classList.remove('error');hint.textContent='กำลังคำนวณ…';
-  const v5Ready=sourcedHistory.length===30&&new Set(sourcedHistory.map(r=>parseDrawDateUTC(r.draw_date))).size===30&&sourcedHistory[0].top3===top&&sourcedHistory[0].bottom2===down&&sourcedDraw?.date===sourcedHistory[0].draw_date;
+  const v5Ready=sourcedDraw?.top===top&&sourcedDraw?.down===down&&sourcedDraw?.date===sourcedHistory[0]?.draw_date;
   const payload={top,down,history:sourcedHistory.slice(0,6).map(({top3,bottom2})=>({top3,bottom2}))};
   let data;
   try{
-    if(v5Ready){
-      try{data=await window.bnCalc('main',{...payload,v5Rows:sourcedHistory.map(r=>r.top3+r.bottom2).join('')});}
-      catch(e){if(seq!==mainSeq) return false;data=await window.bnCalc('main',payload);}
-    }else data=await window.bnCalc('main',payload);
+    data=await window.bnCalc('main',payload);
+
+
+
   }catch(e){if(seq===mainSeq)hint.textContent=e.message;return false;}
   if(seq!==mainSeq||top!==topInput.value||down!==downInput.value)return false;
   const {one,two,four,bhTag,statistics}=data;
@@ -1359,13 +1376,13 @@ async function renderResults() {
   ].join('\n');
   const labels=['คัดลอกสูตร 1-2','คัดลอกสูตร 2','คัดลอกสูตร 1-3','คัดลอกสูตร 3','คัดลอกสูตร V.5'];
   copyBtns.forEach((btn,i)=>{btn.disabled=false;btn.classList.remove('copied');btn.textContent=labels[i];});
-  const note5=document.getElementById('v5Note'),v5=v5Ready&&data.v5;
+  const note5=document.getElementById('v5Note'),v5=v5Ready&&sourcedDraw.v5;
   if(v5&&['run','win','triple','pair'].every(k=>typeof v5[k]==='string'&&v5[k])){
     for(const k of ['run','win','triple','pair'])document.getElementById(k+'V5').textContent=v5[k]+(k==='win'?bhTag:'');
     copyTexts[4]=[heading23,dateLine23,divider,'สูตร V.5','🏃 รูด   '+v5.run,'🔅 วิน   '+v5.win+bhTag,'','เลข 3 ตัว',v5.triple,'เลข 2 ตัว',v5.pair,divider].join('\n');
   }else{
     copyBtns[4].disabled=true;note5.hidden=false;
-    note5.textContent=v5Ready?'ระบบคำนวณ V.5 ยังไม่พร้อม':!sourcedDraw?'เลือกหวยเพื่อใช้ผลย้อนหลัง 30 งวด':sourcedHistory.length<30?'มีข้อมูล '+sourcedHistory.length+'/30 งวด':'ตรวจสอบผลล่าสุดและวันที่ย้อนหลัง 30 งวด';
+    note5.textContent=v5Ready?'LAB30 ยังไม่พร้อมหรือไม่ตรงกับ MAIN10':!sourcedDraw?'เลือกหวยจาก DC3 เพื่อใช้ผลย้อนหลัง 30 งวด':'กรุณาใช้ผลล่าสุดจาก DC3';
   }
   // Show that manually-entered results are ready for copying.
   if (!externalMatch) hint.textContent='คำนวณแล้ว — กดคัดลอกผลได้';
@@ -1880,7 +1897,7 @@ h2 { margin:0 0 14px; font-size:20px; text-align:center; color:#172554; }
 <p class="brand-subtitle" hidden="">🏠 บ้านนำโชค6789</p>
 <section aria-label="ค้นหาชื่อหวย" class="search-block">
 <label for="lotteryName">ค้นหาชื่อหวย</label>
-<input aria-describedby="searchStatus" autocomplete="off" id="lotteryName" placeholder="พิมพ์ชื่อหวย" spellcheck="false" type="search"/><p style="font-size:12px;text-align:center">แหล่งข้อมูลเพิ่มเติม: <a href="https://xn--t3cmiit.com/" target="_blank" rel="noopener noreferrer">ผลหวย.com</a></p>
+<input aria-describedby="searchStatus" autocomplete="off" id="lotteryName" placeholder="พิมพ์ชื่อหวย" spellcheck="false" type="search"/><p class="history-credit">บ้านนำโชค · DC3 MAIN10</p>
 <p aria-live="polite" class="status" id="searchStatus" role="status"></p>
 </section>
 <section aria-label="ชื่อหวยที่ค้นพบ" class="matched-lottery">
@@ -2182,24 +2199,24 @@ function copyText(){
   ];
   return lines.join('\n');
 }
-const API='https://bixzsnyoqpfhoyrvshnf.supabase.co/rest/v1/';
-const PUBLIC_KEY='sb_publishable_n5ovnGDXxoLmJMSSX3nOww_lWJBkWxK';
-async function apiRows(path){
-  const controller=new AbortController();
-  const limit=setTimeout(()=>controller.abort(),9000);
-  try{
-    const res=await fetch(API+path,{headers:{apikey:PUBLIC_KEY,Accept:'application/json'},cache:'no-store',signal:controller.signal});
-    if(!res.ok)throw new Error('HTTP '+res.status);
-    const data=await res.json();
-    if(!Array.isArray(data))throw new Error('ข้อมูลตอบกลับไม่ถูกต้อง');
-    return data;
-  }finally{clearTimeout(limit);}
-}
-function getDirectory(){
-  if(!cachedDirectory)cachedDirectory=apiRows('lotteries?select=lottery_key,lottery_name,is_active&is_active=eq.true&order=lottery_name.asc&limit=500')
-    .catch(err=>{cachedDirectory=null;throw err;});
-  return cachedDirectory;
-}
+
+
+function getDirectory(){return window.BNDataCenter3.directory();}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 function setStatus(text='',error=false){statusNode.textContent=text;statusNode.classList.toggle('error',error);}
 function updateWinTitle(){
   const name=copyLotteryName();
@@ -2219,7 +2236,7 @@ async function searchLottery(raw,token,revision){
   try{
     const directory=await getDirectory();
     if(token!==activeLookup)return;
-    const match=window.BNMultiSourceV6.pick(raw,directory,bestMatch);
+    const match=window.BNDataCenter3.pick(raw,directory,bestMatch);
     if(!match){setStatus('ไม่พบชื่อหวยนี้ในฐานข้อมูล สามารถกรอกตัวเลขเองได้',true);return;}
     const name=cleanName(match.lottery_name);
     selectedLotteryName=name;
@@ -2227,7 +2244,7 @@ async function searchLottery(raw,token,revision){
     updateWinTitle();
     const key=String(match.lottery_key||'');
     if(!key){setStatus('ไม่พบรหัสข้อมูลหวย',true);return;}
-    const rows=await window.BNMultiSourceV6.history(key,apiRows);
+    const {main:rows}=await window.BNDataCenter3.history(key);
     if(token!==activeLookup)return;
     const valid=rows.filter(r=>/^\d{3}$/.test(String(r.top3??''))&&/^\d{2}$/.test(String(r.bottom2??'')))
       .slice(0,6).map(r=>({draw_date:r.draw_date,top:String(r.top3),bottom:String(r.bottom2)}));
@@ -2671,24 +2688,24 @@ renderFrequency();
 
         function currentLotteryName(){ return externalMatch||findLottery(lotteryInput.value)||lotteryInput.value.trim(); }
 
-        const WINTOOL_DB='https://bixzsnyoqpfhoyrvshnf.supabase.co/rest/v1/';
-        const WINTOOL_PUBLIC_KEY='sb_publishable_n5ovnGDXxoLmJMSSX3nOww_lWJBkWxK';
-        
-        async function apiRows(path){
-          const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),9000);
-          try{
-            const response=await fetch(WINTOOL_DB+path,{headers:{apikey:WINTOOL_PUBLIC_KEY,Accept:'application/json'},cache:'no-store',signal:controller.signal});
-            if(!response.ok)throw Error('HTTP '+response.status);
-            const rows=await response.json();
-            if(!Array.isArray(rows))throw Error('ข้อมูลไม่ถูกต้อง');
-            return rows;
-          }finally{clearTimeout(timer);}
-        }
 
-        function fetchDirectory(){
-          if(!remoteDirectoryPromise)remoteDirectoryPromise=apiRows('lotteries?select=lottery_key,lottery_name,lottery_icon,is_active&is_active=eq.true&order=lottery_name.asc&limit=500').catch(e=>{remoteDirectoryPromise=null;throw e;});
-          return remoteDirectoryPromise;
-        }
+
+
+function fetchDirectory(){return window.BNDataCenter3.directory();}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
         function bestRemoteMatch(raw,rows){
           const q=normalized(cleanLotteryName(raw)),vip=q.includes('vip'),aft=q.includes('บ่าย'),morn=q.includes('เช้า');
@@ -2712,22 +2729,22 @@ renderFrequency();
         }
 
         function setCredit(key){
-          const a=document.createElement('a');
-          a.href=window.BNMultiSourceV6.isExternal(key)?'https://xn--t3cmiit.com/':'https://wintool37.netlify.app/';a.target='_blank';a.rel='noopener noreferrer';
-          a.textContent=window.BNMultiSourceV6.isExternal(key)?'แหล่งข้อมูล: ผลหวย.com':'แหล่งข้อมูล: WinTool37 — สถิติย้อนหลัง 30 งวด';
-          externalCredit.replaceChildren(a);externalCredit.hidden=false;
+externalCredit.textContent='บ้านนำโชค · DC3 MAIN10';externalCredit.hidden=false;
+
+
+
         }
 
-        async function searchWinTool(raw,token,revision){
+        async function searchDC3(raw,token,revision){
           try{
             const directory=await fetchDirectory();
             if(token!==requestNumber||revision!==manualRevision)return;
-            const match=window.BNMultiSourceV6.pick(raw,directory,bestRemoteMatch);
+            const match=window.BNDataCenter3.pick(raw,directory,bestRemoteMatch);
             if(!match){nameFeedback.hidden=false;nameFeedback.textContent='ไม่พบชื่อหวยในฐานข้อมูล';return;}
             const title=cleanLotteryName(match.lottery_name),key=String(match.lottery_key);
             externalMatch=title;
             matchedName.textContent=copyLotteryHeading(title);
-            const rows=await window.BNMultiSourceV6.history(key,apiRows);
+    const {main:rows}=await window.BNDataCenter3.history(key);
             if(token!==requestNumber||revision!==manualRevision)return;
             const latest=rows.find(x=>/^\d{3}$/.test(String(x.top3??''))&&/^\d{2}$/.test(String(x.bottom2??'')));
             if(!latest){matchedNote.hidden=false;matchedNote.textContent='พบชื่อหวย แต่ยังไม่มีผลย้อนหลังที่สมบูรณ์';return;}
@@ -2739,7 +2756,7 @@ renderFrequency();
             calculate();
           }catch(error){
             if(token!==requestNumber||revision!==manualRevision)return;
-            nameFeedback.hidden=false;nameFeedback.textContent='ค้นหาออนไลน์ไม่สำเร็จ — สามารถกรอกเลขเองได้';
+            nameFeedback.hidden=false;nameFeedback.textContent='อ่าน DC3 ไม่สำเร็จ — สามารถกรอกเลขเองได้';
           }
         }
 
@@ -2750,7 +2767,7 @@ renderFrequency();
           externalCredit.hidden=true;externalCredit.replaceChildren();
           matchedName.textContent='—';matchedNote.hidden=true;matchedNote.textContent='';
           nameFeedback.hidden=true;nameFeedback.textContent='';
-          if(raw.length>=2)searchTimer=setTimeout(()=>searchWinTool(raw,token,manualRevision),400);
+          if(raw.length>=2)searchTimer=setTimeout(()=>searchDC3(raw,token,manualRevision),400);
         });
 
         // ฟังก์ชันแปลงเลข 6 เป็น 9 และ 9 เป็น 6
