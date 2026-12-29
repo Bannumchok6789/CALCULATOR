@@ -538,8 +538,14 @@ window.BNDataCenter3 = (() => {
 
 
 
+  const aliases={"มล": "มาเลเซีย", "ลปตช": "ลาวประตูชัย", "ลสตภ": "ลาวสันติภาพ", "ปชชล": "ประชาชนลาว", "ลอต": "ลาว Extra", "นชว": "นิเคอิ VIP เช้า", "นช": "นิเคอิเช้า", "นอซ": "ฮานอยอาเซียน", "จชว": "จีน VIP เช้า", "จช": "จีนเช้า", "ลทว": "ลาว TV", "ฮชว": "ฮั่งเส็ง VIP เช้า", "ฮช": "ฮั่งเส็งเช้า", "นอด": "ฮานอย HD", "ลพ": "ลาวพิเศษ", "ตว": "ไต้หวัน", "ตวว": "ไต้หวัน VIP", "นสต": "ฮานอยสตาร์", "กลว": "เกาหลี VIP", "กล": "เกาหลี", "นบว": "นิเคอิ VIP บ่าย", "นบ": "นิเคอิบ่าย", "ลอด": "ลาว HD", "จบ": "จีนบ่าย", "จบว": "จีน VIP บ่าย", "นทว": "ฮานอย TV", "ฮบ": "ฮั่งเส็งบ่าย", "ฮบว": "ฮั่งเส็ง VIP บ่าย", "ลสต": "ลาวสตาร์", "สคป": "สิงคโปร์", "สคปว": "สิงคโปร์ VIP", "ทย": "ไทยเย็น", "อด": "อินเดีย", "นกช": "ฮานอยกาชาด", "นฉก": "ฮานอยเฉพาะกิจ", "นพ": "ฮานอยพิเศษ", "นป": "ฮานอยปกติ", "นว": "ฮานอย VIP", "ลส": "ลาวสามัคคี", "ลพน": "ลาวพัฒนา", "ลอซ": "ลาวอาเซียน", "ลว": "ลาว VIP", "ลสว": "ลาวสามัคคี VIP", "อว": "อังกฤษ VIP", "ลสตว": "ลาวสตาร์ VIP", "นอต": "ฮานอย Extra", "รซ": "รัสเซีย", "ยรมว": "เยอรมัน VIP", "ลกช": "ลาวกาชาด", "อก": "อังกฤษ", "ยรม": "เยอรมัน", "รซว": "รัสเซีย VIP", "ดจว": "ดาวโจนส์ VIP", "ดจ": "ดาวโจนส์", "อกว": "อังกฤษ VIP", "รบท": "หวยรัฐบาลไทย", "ไทย": "หวยรัฐบาลไทย"};
+  const names={"reg_korea": "เกาหลี 🇰🇷", "vip_kr": "เกาหลี VIP 🇰🇷", "vip_szse_mn": "จีน VIP เช้า 🇨🇳", "vip_szse_noon": "จีน VIP บ่าย 🇨🇳", "reg_szsemor": "จีนเช้า 🇨🇳", "reg_szsenoon": "จีนบ่าย 🇨🇳", "dowjones_ori": "ดาวโจนส์ 🇺🇸", "dowjones_vip": "ดาวโจนส์ VIP 🇺🇸", "reg_taiw": "ไต้หวัน 🇹🇼", "vip_tw": "ไต้หวัน VIP 🇹🇼", "th_eve": "ไทยเย็น", "vip_nk_mn": "นิเคอิ VIP เช้า 🇯🇵", "vip_nk_noon": "นิเคอิ VIP บ่าย 🇯🇵", "reg_nikmor": "นิเคอิเช้า 🇯🇵", "reg_niknoon": "นิเคอิบ่าย 🇯🇵", "lao_pracha": "ประชาชนลาว", "reg_ger": "เยอรมัน 🇩🇪", "vip_ger": "เยอรมัน VIP 🇩🇪", "reg_rus": "รัสเซีย 🇷🇺", "vip_rus": "รัสเซีย VIP 🇷🇺", "lao_extra": "ลาว Extra", "lao_hd": "ลาว HD", "lao_tv": "ลาว TV", "lao_vip": "ลาว VIP", "lao_redcross": "ลาวกาชาด", "lao_mor": "ลาวเช้า", "lao_pratu": "ลาวประตูชัย", "lao_pattana": "ลาวพัฒนา", "lao_spec": "ลาวพิเศษ", "lao_star": "ลาวสตาร์", "lao_star_vip": "ลาวสตาร์ VIP", "lao_santi": "ลาวสันติภาพ", "lao_union": "ลาวสามัคคี", "lao_union_vip": "ลาวสามัคคี VIP", "lao_asean": "ลาวอาเซียน", "reg_sti": "สิงคโปร์ 🇸🇬", "vip_sg": "สิงคโปร์ VIP 🇸🇬", "reg_uk": "อังกฤษ 🇬🇧", "vip_uk": "อังกฤษ VIP 🇬🇧", "reg_in": "อินเดีย 🇮🇳", "vip_hs_mn": "ฮั่งเส็ง VIP เช้า 🇭🇰", "vip_hs_noon": "ฮั่งเส็ง VIP บ่าย 🇭🇰", "reg_hsimor": "ฮั่งเส็งเช้า 🇭🇰", "reg_hsinoon": "ฮั่งเส็งบ่าย 🇭🇰", "hn_extra": "ฮานอย Extra", "hn_hd": "ฮานอย HD", "hn_tv": "ฮานอย TV", "hn_vip": "ฮานอย VIP", "hn_redcross": "ฮานอยกาชาด", "hn_mor": "ฮานอยเช้า", "hn_xsmb": "ฮานอยปกติ", "hn_develop": "ฮานอยพัฒนา", "hn_special": "ฮานอยพิเศษ", "hn_star": "ฮานอยสตาร์", "hn_union": "ฮานอยสามัคคี", "external-hanoi-asean": "ฮานอยอาเซียน", "external-xstachroi": "ฮานอยเฉพาะกิจ", "external-magnum4d": "มาเลเซีย", "thai_government": "หวยรัฐบาลไทย"};
+  const local=Object.entries(names).map(([lottery_key,lottery_name])=>({lottery_key,lottery_name,is_active:true}));
   function pick(raw, rows, fallback) {
-    const q=norm(raw);
+    const input=String(raw).trim().replace(/^\/\s*/,'');
+    const q=norm(Object.hasOwn(aliases,input)?aliases[input]:input);
+    const key=rows.find(r=>r.lottery_key===input);
+    if(key)return key;
     const exact=rows.filter(r=>norm(r.lottery_name)===q);
     if(exact.length===1)return exact[0];
     if(exact.length>1)return null;
@@ -560,7 +566,7 @@ window.BNDataCenter3 = (() => {
     }).catch(e=>{catalog=null;throw e;});
     return catalog;
   }
-  return {pick,history,directory};
+  return {pick,history,directory,aliases,local};
 
 
 
@@ -610,7 +616,7 @@ window.BNDataCenter3 = (() => {
 })();
 </script>
 <style id="abbreviationSearch214">
-#bnAliasChoices{display:flex;flex-wrap:wrap;gap:7px;margin:7px 0 2px}#bnAliasChoices[hidden]{display:none!important}#bnAliasChoices button{border:1px solid #ffffffcb;background:linear-gradient(135deg,#ffffffd4,#dbeafa90);border-radius:13px;padding:8px 11px;cursor:pointer;color:#25384a;font:500 13px Prompt,system-ui,sans-serif;min-height:38px;max-width:100%;white-space:normal;text-align:left}#bnAliasChoices button:focus-visible{outline:2px solid #397bb9;outline-offset:2px}
+#calcForm #nameFeedback:empty{display:none}#calcForm #nameFeedback:not(:empty){display:block!important;color:#944318;padding:4px;white-space:normal}#bnAliasChoices{display:flex;flex-wrap:wrap;gap:7px;margin:7px 0 2px}#bnAliasChoices[hidden]{display:none!important}#bnAliasChoices button{border:1px solid #ffffffcb;background:linear-gradient(135deg,#ffffffd4,#dbeafa90);border-radius:13px;padding:8px 11px;cursor:pointer;color:#25384a;font:500 13px Prompt,system-ui,sans-serif;min-height:38px;max-width:100%;white-space:normal;text-align:left}#bnAliasChoices button:focus-visible{outline:2px solid #397bb9;outline-offset:2px}
 </style><style id="bnLoginPinV1124">
 #loginGate .bn-pin-entry{display:block;width:100%;max-width:260px;margin:12px auto 16px!important;text-align:center!important;letter-spacing:.55em;font-size:25px!important;padding:8px 5px 8px 18px!important;box-sizing:border-box;border-radius:14px!important;}
 
@@ -629,7 +635,7 @@ window.BNDataCenter3 = (() => {
 </div></nav><div class="nav-footer"><button type="button" id="logoutBtn" class="login-logout"><svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 17l5-5-5-5m5 5H3m10-9h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg>ออกจากระบบ</button></div></aside><div class="workspace-main">
 <header class="workspace-heading"><div class="heading-copy"><p class="heading-kicker">CALCULATION WORKSPACE</p><h1>สูตรคำนวณหวย</h1><p class="brand-subtitle">บ้านนำโชค6789 <span aria-hidden="true">·</span> พื้นที่ทำงานวิเคราะห์ตัวเลข</p></div><div class="login-userbar"><span>เข้าสู่ระบบ: BN001</span></div></header>
 <form id="calcForm">
-<div class="lottery-search"><label for="lotteryName">ค้นหาชื่อหวย</label><input id="lotteryName" type="search" autocomplete="off" spellcheck="false" placeholder="พิมพ์ชื่อหวยหรือตัวย่อ เช่น ลปตช"><p class="name-feedback" id="nameFeedback" aria-live="polite" hidden></p></div>
+<div class="lottery-search"><label for="lotteryName">ค้นหาชื่อหวย</label><input id="lotteryName" type="search" autocomplete="off" spellcheck="false" placeholder="พิมพ์ชื่อหวยหรือตัวย่อ เช่น ลปตช"><p class="name-feedback" id="nameFeedback" aria-live="polite"></p></div>
 <button class="reset" type="button" id="resetBtn">รีเซ็ต</button>
 <div class="matched-lottery" aria-live="polite"><div class="matched-name" id="matchedName">—</div><div class="matched-note" id="matchedNote" hidden></div>
 <section class="history-section" id="latestDraw" hidden aria-label="ข้อมูลหวย">
@@ -732,7 +738,7 @@ function startSessionCountdown(expiresIn){
 }
 window.addEventListener('focus',checkExpiry);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkExpiry();});
-async function request(action,extra={},auth=token){const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json',...(auth?{Authorization:'Bearer '+auth}:{})},body:JSON.stringify({action,...extra}),cache:'no-store',credentials:'omit'});const data=await response.json();if(!response.ok||!data.ok){if(response.status===401&&action!=='login')lock('เซสชันหมดอายุ กรุณาเข้าสู่ระบบใหม่');throw Error(data.error||'เชื่อมต่อไม่สำเร็จ');}return data.result;}
+async function request(action,extra={},auth=token){const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json',...(auth?{Authorization:'Bearer '+auth}:{})},body:JSON.stringify({action,...extra}),cache:'no-store',credentials:'omit'});const data=await response.json();if(!response.ok||!data.ok){if(response.status===401&&action!=='login')lock('เซสชันหมดอายุ กรุณาเข้าสู่ระบบใหม่');if(action.startsWith('dc3')&&response.status===404)throw Error('Worker ยังไม่รองรับ DC3 กรุณา Deploy รุ่น DC3 ที่ calculator-engine');throw Error(data.error||'เชื่อมต่อไม่สำเร็จ');}return data.result;}
 window.bnCalc=async(action,extra)=>{if(!token||app.hidden)throw Error('กรุณาเข้าสู่ระบบ');const e=epoch;const result=await request(action,extra);if(e!==epoch)throw Error('เซสชันเปลี่ยนแล้ว');return result;};
 window.bnTgAdmin={logout:()=>lock()};document.getElementById('logoutBtn').addEventListener('click',()=>lock());
 pin.addEventListener('input',()=>pin.value=pin.value.replace(/\D/g,'').slice(0,6));
@@ -748,6 +754,7 @@ const externalCredit=document.getElementById('externalCredit');
 let externalRequest=0;
 let externalMatch=null;
 const nameFeedback = document.getElementById('nameFeedback');
+nameFeedback.hidden=false;
 const matchedName = document.getElementById('matchedName');
 const matchedNote = document.getElementById('matchedNote');
 const topInput = document.getElementById('top3');
@@ -813,9 +820,9 @@ const flags = {'ฮานอย':'🇻🇳','ลาว':'🇱🇦','นิเค
 function normalized(s) {return s.toLowerCase().replace(/วีไอพี/g,'vip').replace(/[\s._\-()]/g,'').replace(/์/g,'').replace(/สิงค์/g,'สิง').trim();}
 
 // รายการตัวย่อจากตาราง TG_AUTO_51_names.xlsm (แผ่น รายชื่อ TG), 56 รายการ
-const bnLotteryAbbreviations = [["ลปตช","ลาวประตูชัย"],["ลสตภ","ลาวสันติภาพ"],["ปชชล","ประชาชนลาว"],["ลอต","ลาว Extra"],["นชว","นิเคอิ VIP เช้า"],["นช","นิเคอิเช้า"],["นอซ","ฮานอยอาเซียน"],["จช","จีน VIP เช้า"],["จชว","จีนเช้า"],["ลทว","ลาว TV"],["ฮชว","ฮั่งเส็ง VIP เช้า"],["ฮช","ฮั่งเส็งเช้า"],["ลพ","ลาวพิเศษ"],["นอด","ฮานอย HD"],["ตวว","ไต้หวัน VIP"],["ตว","ไต้หวัน"],["นสต","ฮานอยสตาร์"],["กล","เกาหลี VIP"],["กลว","เกาหลี"],["นบว","นิเคอิ VIP บ่าย"],["นบ","นิเคอิบ่าย"],["ลอด","ลาว HD"],["จบ","จีนบ่าย"],["จบว","จีน VIP บ่าย"],["นทว","ฮานอย TV"],["ฮบ","ฮั่งเส็งบ่าย"],["ฮบว","ฮั่งเส็ง VIP บ่าย"],["ลสต","ลาวสตาร์"],["สคป","สิงคโปร์"],["สคปว","สิงคโปร์ VIP"],["ทย","ไทยเย็น"],["อด","อินเดีย"],["นกช","ฮานอยกาชาด"],["นฉก","ฮานอยเฉพาะกิจ"],["นพ","ฮานอยพิเศษ"],["นป","ฮานอยปกติ"],["นว","ฮานอย VIP"],["ลส","ลาวสามัคคี"],["ลพน","ลาวพัฒนา"],["ลอซ","ลาวอาเซียน"],["ลว","ลาว VIP"],["ลสว","ลาวสามัคคี VIP"],["อกว","อังกฤษ VIP"],["ลสตว","ลาวสตาร์ VIP"],["นอต","ฮานอย Extra"],["รซ","รัสเซีย"],["ยรมว","เยอรมัน VIP"],["ลกช","ลาวกาชาด"],["อก","อังกฤษ"],["ยรม","เยอรมัน"],["รซว","รัสเซีย VIP"],["ดจว","ดาวโจนส์ VIP"],["ดจ","ดาวโจนส์"],["รบท","หวยรัฐบาลไทย"],["อส","หวยออมสิน"],["ธกส","หวย ธ.ก.ส."]];
+const bnLotteryAbbreviations = Object.entries(window.BNDataCenter3.aliases);
 function bnAliasCandidates(raw){
-  const q=normalized(String(raw||'').trim());
+  const q=normalized(String(raw||'').trim().replace(/^\/\s*/,''));
   if(!q)return [];
   return [...new Set(bnLotteryAbbreviations.filter(([abbr])=>normalized(abbr)===q).map(([,name])=>name))];
 }
@@ -971,9 +978,12 @@ async function lookupDC3(raw,token,revision){
   if(!raw||raw.trim().length<2)return;
   nameFeedback.textContent='';
   try{
-    const directory=await fetchDirectory();
+    nameFeedback.textContent='กำลังค้นหาใน DC3…';
+    const db=window.BNDataCenter3;
+    const localMatch=db.pick(raw,db.local,()=>null);
+    const directory=localMatch?db.local:await fetchDirectory();
     if(token!==externalRequest||revision!==manualRevision)return;
-    const match=window.BNDataCenter3.pick(bnResolvedQuery(raw),directory,bestRemoteMatch);
+    const match=localMatch||db.pick(bnResolvedQuery(raw),directory,bestRemoteMatch);
     if(!match){nameFeedback.textContent='ไม่พบชื่อหวยในฐานข้อมูล — สามารถกรอกเลขเองได้';return;}
     const lotteryName=String(match.lottery_name),lotteryKey=String(match.lottery_key);
     externalMatch=cleanLotteryName(lotteryName);
@@ -982,7 +992,7 @@ async function lookupDC3(raw,token,revision){
     const matchFlag=lotteryFlag(lotteryName)||lotteryFlag(bnResolvedQuery(raw))||(String(match.lottery_icon||'').match(/[\u{1F1E6}-\u{1F1FF}]{2}/u)||[])[0]||'';
     setMatchedNameWithFlag(formatLotteryName(lotteryName),matchFlag);
     matchedNote.hidden=true;matchedNote.textContent='';
-    nameFeedback.textContent='';
+    nameFeedback.textContent='กำลังอ่านผลย้อนหลังจาก DC3…';
     const {main:rows,v5}=await window.BNDataCenter3.history(lotteryKey,true);
     if(token!==externalRequest||revision!==manualRevision)return;
     sourcedHistory=rows.filter(x=>/^\d{3}$/.test(String(x.top3||''))&&/^\d{2}$/.test(String(x.bottom2||''))&&parseDrawDateUTC(x.draw_date)!==null)
@@ -2234,7 +2244,7 @@ async function searchLottery(raw,token,revision){
   if(token!==activeLookup)return;
   setStatus('กำลังค้นหาข้อมูลย้อนหลัง…');
   try{
-    const directory=await getDirectory();
+    const directory=window.BNDataCenter3.pick(raw,window.BNDataCenter3.local,()=>null)?window.BNDataCenter3.local:await getDirectory();
     if(token!==activeLookup)return;
     const match=window.BNDataCenter3.pick(raw,directory,bestMatch);
     if(!match){setStatus('ไม่พบชื่อหวยนี้ในฐานข้อมูล สามารถกรอกตัวเลขเองได้',true);return;}
@@ -2272,7 +2282,7 @@ async function searchLottery(raw,token,revision){
     }
   }catch(err){
     if(token!==activeLookup)return;
-    setStatus('ไม่สามารถดึงผลย้อนหลังออนไลน์ได้ กรุณาตรวจสอบอินเทอร์เน็ตหรือกรอกตัวเลขเอง',true);
+    setStatus(err.message||'ไม่สามารถดึงผลย้อนหลังออนไลน์ได้ กรุณาตรวจสอบอินเทอร์เน็ตหรือกรอกตัวเลขเอง',true);
   }
 }
 function queueSearch(){
@@ -2737,7 +2747,7 @@ externalCredit.textContent='บ้านนำโชค · DC3 MAIN10';externalC
 
         async function searchDC3(raw,token,revision){
           try{
-            const directory=await fetchDirectory();
+            const directory=window.BNDataCenter3.pick(raw,window.BNDataCenter3.local,()=>null)?window.BNDataCenter3.local:await fetchDirectory();
             if(token!==requestNumber||revision!==manualRevision)return;
             const match=window.BNDataCenter3.pick(raw,directory,bestRemoteMatch);
             if(!match){nameFeedback.hidden=false;nameFeedback.textContent='ไม่พบชื่อหวยในฐานข้อมูล';return;}
@@ -2756,7 +2766,7 @@ externalCredit.textContent='บ้านนำโชค · DC3 MAIN10';externalC
             calculate();
           }catch(error){
             if(token!==requestNumber||revision!==manualRevision)return;
-            nameFeedback.hidden=false;nameFeedback.textContent='อ่าน DC3 ไม่สำเร็จ — สามารถกรอกเลขเองได้';
+            nameFeedback.hidden=false;nameFeedback.textContent=error.message||'อ่าน DC3 ไม่สำเร็จ — สามารถกรอกเลขเองได้';
           }
         }
 
