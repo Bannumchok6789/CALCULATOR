@@ -40,6 +40,11 @@ article a{font-weight:bold;color:#00684e}
 @media(max-width:960px){.actions{grid-template-columns:1fr;gap:10px}}
 @media(max-width:600px){header{height:62px;font-size:17px}header small{font-size:11px;padding:6px 8px;max-width:46%}#promo,.guide{padding:12px;gap:6px;font-size:12px;display:grid;grid-template-columns:minmax(0,1fr) auto}#promo b,.guide b{font-size:15px}#join,.guide a{grid-column:auto;padding:9px 10px;font-size:13px}section{padding:19px 5%;margin-top:15px}section svg{width:38%}#counts{display:block;max-width:63vw;font-size:12px}#opening{font-size:14px}aside{padding:14px 0}article{padding:16px}#grid{gap:12px}}
 @media(max-width:360px){header{font-size:15px}section h1{font-size:22px}#join,.guide a{font-size:12px;padding:9px 7px}}
+em{font-size:34px}
+.full6{display:flex;align-items:center;justify-content:center;gap:14px;background:linear-gradient(115deg,#fff6ce,#ffe8a1);color:#774300;border:1px solid #f4d16f;border-radius:11px;padding:5px 8px;margin-bottom:9px;font-size:14px}
+.full6 strong{font:bold 24px/1.2 Arial,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:2px;color:#804500}
+#stats td.prize{background:#fff1bc;color:#784600;font-size:16px}
+@media(max-width:480px){#stats .withfull td,#stats .withfull th{font-size:13px;padding:10px 1px}#stats .withfull td:first-child{font-size:11px}#stats .withfull{table-layout:fixed}#stats .withfull th:first-child{width:31%}}
 </style>
 <nav><header><b><strong>✤</strong> บ้านนำโชค <strong>6789</strong></b><small>กำลังโหลด</small></header></nav>
 <main id="home"><section><div><small id="date"></small><h1>ผลหวยประจำวัน</h1><b id="counts"></b></div>
@@ -81,18 +86,19 @@ document.querySelector('#date').textContent=pretty(today)+' · เวลาไ�
 document.querySelector('#counts').textContent=!online?'ตารางเวลา '+data.length+' รายการ':'ออกแล้ว '+order.filter(x=>x.status===1).length+' รายการ　รอผล '+order.filter(x=>!x.status).length+' รายการ'
 
 bar.innerHTML=tabs.map((x,i)=>`<button class="${tab===i?'on':''}" onclick="tab=${i};render()">${x}</button>`).join('')
-grid.innerHTML=order.map(({i,status})=>{const [name,k,time,top,bottom]=data[i],a=status===1?top:null,b=a?bottom:null;return name.toLowerCase().includes(search.value.trim().toLowerCase())&&(!tab||tab===k||tab===4&&fav.includes(data[i][6]??i)||tab===5&&status===0)?`<article><div><b><span>${live?'':i===8?'🇺🇸':['','🇻🇳','🇱🇦','🇹🇭'][k]}</span>${name}</b><button aria-label="รายการโปรด ${name}" aria-pressed="${fav.includes(data[i][6]??i)}" onclick="star(${i})" class="${fav.includes(data[i][6]??i)?'gold':''}">${fav.includes(data[i][6]??i)?'★':'☆'}</button></div><p class="${['wait','drawn','later','closed','pending','pending'][status]}">● ${['รอผล','ออกผลแล้ว','ยังไม่ถึงเวลา','งดออก','ยังไม่มีข้อมูล','รอยืนยันปฏิทิน'][status]}</p><summary><div><small>3 ตัวบน</small><em>${a||'–––'}</em></div><div><small>2 ตัวล่าง</small><em>${b||'––'}</em></div></summary><div><small>เวลา ${time} น.</small><a ${data[i][5].length?"":"hidden"} href="?history=${data[i][6]??i}">สถิติย้อนหลัง 10 งวด →</a></div></article>`:''}).join('')||'<p>ไม่พบรายการ ลองเปลี่ยนหมวดหรือคำค้น</p>'}
+grid.innerHTML=order.map(({i,status})=>{const [name,k,time,top,bottom]=data[i],a=status===1?top:null,b=a?bottom:null;return name.toLowerCase().includes(search.value.trim().toLowerCase())&&(!tab||tab===k||tab===4&&fav.includes(data[i][6]??i)||tab===5&&status===0)?`<article><div><b><span>${live?'':i===8?'🇺🇸':['','🇻🇳','🇱🇦','🇹🇭'][k]}</span>${name}</b><button aria-label="รายการโปรด ${name}" aria-pressed="${fav.includes(data[i][6]??i)}" onclick="star(${i})" class="${fav.includes(data[i][6]??i)?'gold':''}">${fav.includes(data[i][6]??i)?'★':'☆'}</button></div><p class="${['wait','drawn','later','closed','pending','pending'][status]}">● ${['รอผล','ออกผลแล้ว','ยังไม่ถึงเวลา','งดออก','ยังไม่มีข้อมูล','รอยืนยันปฏิทิน'][status]}</p>${a&&(k===1||k===2)?'<div class="full6">ผลรางวัลเต็ม <strong>'+(data[i][8]||'—')+'</strong></div>':''}<summary><div><small>3 ตัวบน</small><em>${a||'–––'}</em></div><div><small>2 ตัวล่าง</small><em>${b||'––'}</em></div></summary><div><small>เวลา ${time} น.</small><a ${data[i][5].length?"":"hidden"} href="?history=${data[i][6]??i}">สถิติย้อนหลัง 10 งวด →</a></div></article>`:''}).join('')||'<p>ไม่พบรายการ ลองเปลี่ยนหมวดหรือคำค้น</p>'}
 function update(){
 const key=new URLSearchParams(location.search).get('history'),id=String(data.findIndex(r=>r[6]===key))
 if(id===null||!/^\d+$/.test(id)||!data[id])return render()
 home.hidden=true;stats.hidden=false
 const i=Number(id),[name,k,time,a,b]=data[i],[m,today]=clock(),done=state(data[i],m)===1
 document.title='สถิติย้อนหลัง '+name+' | บ้านนำโชค 6789'
+const hasFull=k===1||k===2
 let latest='—';const rows=data[i][5].map(r=>{
 latest=r.top3+' - '+r.bottom2
-return `<tr><td>${pretty(Date.parse(r.date))}</td><td>${r.top3}</td><td>${r.bottom2}</td></tr>`
+return `<tr><td>${pretty(Date.parse(r.date))}</td>${hasFull?'<td class="prize">'+(r.full||'—')+'</td>':''}<td>${r.top3}</td><td>${r.bottom2}</td></tr>`
 })
-stats.innerHTML=`<a href="./">← กลับหน้าผลหวย</a><section><div><small>สถิติย้อนหลัง 10 งวด</small><h1>${name}</h1><b>งวดล่าสุด　${latest}</b></div></section><article><div><b>ผลย้อนหลัง</b><small>งวดล่าสุดอยู่ล่างสุด</small></div><table><thead><tr><th>วันที่</th><th>3 ตัวบน</th><th>2 ตัวล่าง</th></tr></thead><tbody>${rows.join('')}</tbody></table></article>`
+stats.innerHTML=`<a href="./">← กลับหน้าผลหวย</a><section><div><small>สถิติย้อนหลัง 10 งวด</small><h1>${name}</h1><b>งวดล่าสุด　${latest}</b></div></section><article><div><b>ผลย้อนหลัง</b><small>งวดล่าสุดอยู่ล่างสุด</small></div><table class="${hasFull?'withfull':''}"><thead><tr><th>วันที่</th>${hasFull?'<th>ผลเต็ม</th>':''}<th>3 ตัวบน</th><th>2 ตัวล่าง</th></tr></thead><tbody>${rows.join('')}</tbody></table></article>`
 }
 search.oninput=render
 function show(packet){
@@ -101,9 +107,9 @@ if(packet.date!==iso(today))throw Error()
 data=catalog.map(([name,k,time,id])=>{
 const target=iso(today-(['reg_rus','dowjones_ori','dowjones_vip'].includes(id)?day:0))
 const raw=packet.rows[id]
-const hist=(raw||[]).filter(([d,a,b])=>/^\d{4}-\d{2}-\d{2}$/.test(d)&&d<=target&&/^\d{3}$/.test(a)&&/^\d{2}$/.test(b)).map(([date,top3,bottom2])=>({date,top3,bottom2})).sort((a,b)=>a.date.localeCompare(b.date)).slice(-10)
+const hist=(raw||[]).filter(([d,a,b])=>/^\d{4}-\d{2}-\d{2}$/.test(d)&&d<=target&&/^\d{3}$/.test(a)&&/^\d{2}$/.test(b)).map(([date,top3,bottom2,f])=>({date,top3,bottom2,full:(k===1||k===2)&&typeof f==='string'&&/^\d{4,6}$/.test(f)&&f.endsWith(top3)&&(id!=='lao_pattana'||f.length===6&&f.slice(2,4)===bottom2)?f:null})).sort((a,b)=>a.date.localeCompare(b.date)).slice(-10)
 const last=hist.at(-1),r=last?.date===target?last:null
-return [name,k,time,r?.top3,r?.bottom2,hist,id,preview?0:!raw||hist.length!==raw.length?4:r?0:packet.closed.includes(id)?3:packet.unknown.includes(id)?5:0]
+return [name,k,time,r?.top3,r?.bottom2,hist,id,preview?0:!raw||hist.length!==raw.length?4:r?0:packet.closed.includes(id)?3:packet.unknown.includes(id)?5:0,r?.full]
 })
 const o=packet.opening
 opening.textContent='ใบเปิดฮานอย  ·  '+(Array.isArray(o)&&o.length===3&&o.every(x=>/^\d{3}$/.test(x))?o.join('   /   '):'ยังไม่มีข้อมูล')
