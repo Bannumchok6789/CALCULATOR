@@ -60,6 +60,7 @@ const catalog=[["ดาวโจนส์ VIP", 3, "00:30", "dowjones_vip"], ["�
 const preview=false,groupURL='https://t.me/+DLTXgbS9KjY4ODhl'
 ;
 
+catalog.push(['รัฐบาลไทย',7,'','thai_government'],['ออมสิน',7,'','gsb'],['ธ.ก.ส.',7,'','baac'])
 const live=true;let online=false;const notice=document.querySelector('#notice')
 let data=[]
 const join=document.querySelector('#join'),opening=document.querySelector('#opening')
@@ -67,7 +68,7 @@ if(/^https:\/\/t\.me\/(?:\+[a-zA-Z0-9_-]+|joinchat\/[a-zA-Z0-9_-]+|[a-zA-Z0-9_]{
 else if(preview){join.role='button';join.tabIndex=0;join.onclick=()=>alert('ตัวอย่างปุ่ม • รอลิงก์กลุ่ม Telegram ฟรี');join.onkeydown=e=>{if(e.key==='Enter')join.click()}}
 else document.querySelector('#promo').style.display='none'
 const badge=document.querySelector('header small')
-const tabs=['ทั้งหมด','ฮานอย','ลาว','หุ้น','☆ รายการโปรด','รอผล','มาเลเซีย'],stats=document.querySelector("#stats"),home=document.querySelector("#home"),bar=document.querySelector('aside'),grid=document.querySelector('#grid'),search=document.querySelector('#q')
+const tabs=['ทั้งหมด','ฮานอย','ลาว','หุ้น','☆ รายการโปรด','รอผล','มาเลเซีย','ไทย'],stats=document.querySelector("#stats"),home=document.querySelector("#home"),bar=document.querySelector('aside'),grid=document.querySelector('#grid'),search=document.querySelector('#q')
 let tab=0,fav=JSON.parse(localStorage.getItem('bnFav'+live)||'[]')
 function star(i){i=data[i][6]??i;fav=fav.includes(i)?fav.filter(x=>x!==i):[...fav,i];localStorage.setItem('bnFav'+live,JSON.stringify(fav));render()}
 const day=86400000
@@ -78,22 +79,23 @@ return [d.getUTCHours()*60+d.getUTCMinutes(),Math.floor(d.getTime()/day)*day]
 function pretty(d){return new Date(d).toLocaleDateString('th-TH',{timeZone:'UTC',day:'numeric',month:'short',year:'numeric'})}
 function state(row,m){if(row[7])return row[7];
 const [h,min]=row[2].split(':').map(Number),delta=h*60+min-m
+if(row[1]===7)return row[3]?1:4;
 return (live||delta<=0)&&row[3]?1:delta<=30?0:2
 }
 function render(){
 const [m,today]=clock(),order=data.map((row,i)=>({i,status:state(row,m)})).sort((x,y)=>x.status-y.status)
 document.querySelector('#date').textContent=pretty(today)+' · เวลาไทย'
-document.querySelector('#counts').textContent=!online?'ตารางเวลา '+data.length+' รายการ':'ออกแล้ว '+order.filter(x=>x.status===1).length+' รายการ　รอผล '+order.filter(x=>!x.status).length+' รายการ'
+document.querySelector('#counts').textContent=!online?'ตารางเวลา '+data.length+' รายการ':'ออกแล้ว '+order.filter(x=>x.status===1&&data[x.i][1]!==7).length+' รายการ　รอผล '+order.filter(x=>!x.status).length+' รายการ'
 
-bar.innerHTML=tabs.map((x,i)=>`<button class="${tab===i?'on':''}" onclick="tab=${i};render()">${x}</button>`).join('')
-grid.innerHTML=order.map(({i,status})=>{const [name,k,time,top,bottom]=data[i],a=status===1?top:null,b=a?bottom:null;return name.toLowerCase().includes(search.value.trim().toLowerCase())&&(!tab||tab===k||tab===4&&fav.includes(data[i][6]??i)||tab===5&&status===0)?`<article><div><b><span>${live?'':i===8?'🇺🇸':['','🇻🇳','🇱🇦','🇹🇭'][k]}</span>${name}</b><button aria-label="รายการโปรด ${name}" aria-pressed="${fav.includes(data[i][6]??i)}" onclick="star(${i})" class="${fav.includes(data[i][6]??i)?'gold':''}">${fav.includes(data[i][6]??i)?'★':'☆'}</button></div><p class="${['wait','drawn','later','closed','pending','pending'][status]}">● ${['รอผล','ออกผลแล้ว','ยังไม่ถึงเวลา','งดออก','ยังไม่มีข้อมูล','รอยืนยันปฏิทิน'][status]}</p>${a&&(k===1||k===2)?'<div class="full6">ผลรางวัลเต็ม <strong>'+(data[i][8]||'—')+'</strong></div>':''}<summary><div><small>3 ตัวบน</small><em>${a||'–––'}</em></div><div><small>2 ตัวล่าง</small><em>${b||'––'}</em></div></summary><div><small>เวลา ${time} น.</small><a ${data[i][5].length?"":"hidden"} href="?history=${data[i][6]??i}">สถิติย้อนหลัง 10 งวด →</a></div></article>`:''}).join('')||'<p>ไม่พบรายการ ลองเปลี่ยนหมวดหรือคำค้น</p>'}
+bar.innerHTML=[0,7,1,2,3,6,4,5].map(i=>`<button class="${tab===i?'on':''}" onclick="tab=${i};render()">${tabs[i]}</button>`).join('')
+grid.innerHTML=order.map(({i,status})=>{const [name,k,time,top,bottom]=data[i],a=status===1?top:null,b=a?bottom:null;return name.toLowerCase().replaceAll('.','').includes(search.value.trim().toLowerCase().replaceAll('.',''))&&(!tab||tab===k||tab===4&&fav.includes(data[i][6]??i)||tab===5&&status===0)?`<article><div><b><span>${k===7?'🇹🇭':live?'':i===8?'🇺🇸':['','🇻🇳','🇱🇦','🇹🇭'][k]}</span>${name}</b><button aria-label="รายการโปรด ${name}" aria-pressed="${fav.includes(data[i][6]??i)}" onclick="star(${i})" class="${fav.includes(data[i][6]??i)?'gold':''}">${fav.includes(data[i][6]??i)?'★':'☆'}</button></div><p class="${['wait','drawn','later','closed','pending','pending'][status]}">● ${k===7&&a?'ผลล่าสุด': ['รอผล','ออกผลแล้ว','ยังไม่ถึงเวลา','งดออก','ยังไม่มีข้อมูล','รอยืนยันปฏิทิน'][status]}</p>${a&&(k===1||k===2||k===7)?'<div class="full6">'+(k===7?'รางวัลที่ 1':'ผลรางวัลเต็ม')+' <strong>'+(data[i][8]||'—')+'</strong></div>':''}<summary><div><small>3 ตัวบน</small><em>${a||'–––'}</em></div><div><small>2 ตัวล่าง</small><em>${b||'––'}</em></div></summary><div><small>${k===7?'งวด '+(data[i][9]?pretty(Date.parse(data[i][9])):'—'):'เวลา '+time+' น.'}</small><a ${data[i][5].length?"":"hidden"} href="?history=${data[i][6]??i}">สถิติย้อนหลัง 10 งวด →</a></div></article>`:''}).join('')||'<p>ไม่พบรายการ ลองเปลี่ยนหมวดหรือคำค้น</p>'}
 function update(){
 const key=new URLSearchParams(location.search).get('history'),id=String(data.findIndex(r=>r[6]===key))
 if(id===null||!/^\d+$/.test(id)||!data[id])return render()
 home.hidden=true;stats.hidden=false
 const i=Number(id),[name,k,time,a,b]=data[i],[m,today]=clock(),done=state(data[i],m)===1
 document.title='สถิติย้อนหลัง '+name+' | บ้านนำโชค 6789'
-const hasFull=k===1||k===2
+const hasFull=k===1||k===2||k===7
 let latest='—';const rows=data[i][5].map(r=>{
 latest=r.top3+' - '+r.bottom2
 return `<tr><td>${pretty(Date.parse(r.date))}</td>${hasFull?'<td class="prize">'+(r.full||'—')+'</td>':''}<td>${r.top3}</td><td>${r.bottom2}</td></tr>`
@@ -106,10 +108,10 @@ const today=clock()[1],iso=t=>new Date(t).toISOString().slice(0,10)
 if(packet.date!==iso(today))throw Error()
 data=catalog.map(([name,k,time,id])=>{
 const target=iso(today-(['reg_rus','dowjones_ori','dowjones_vip'].includes(id)?day:0))
-const raw=packet.rows[id]
-const hist=(raw||[]).filter(([d,a,b])=>/^\d{4}-\d{2}-\d{2}$/.test(d)&&d<=target&&/^\d{3}$/.test(a)&&/^\d{2}$/.test(b)).map(([date,top3,bottom2,f])=>({date,top3,bottom2,full:(k===1||k===2)&&typeof f==='string'&&/^\d{4,6}$/.test(f)&&f.endsWith(top3)&&(id!=='lao_pattana'||f.length===6&&f.slice(2,4)===bottom2)?f:null})).sort((a,b)=>a.date.localeCompare(b.date)).slice(-10)
-const last=hist.at(-1),r=last?.date===target?last:null
-return [name,k,time,r?.top3,r?.bottom2,hist,id,preview?0:!raw||hist.length!==raw.length?4:r?0:packet.closed.includes(id)?3:packet.unknown.includes(id)?5:0,r?.full]
+const raw=k===7?packet.thai?.[id]:packet.rows[id]
+const hist=(raw||[]).filter(([d,a,b])=>/^\d{4}-\d{2}-\d{2}$/.test(d)&&d<=target&&/^\d{3}$/.test(a)&&/^\d{2}$/.test(b)).map(([date,top3,bottom2,f])=>({date,top3,bottom2,full:k===7?(typeof f==='string'&&/^\d+$/.test(f)&&f.length===(id==='thai_government'?6:7)&&f.endsWith(top3)?f:null):(k===1||k===2)&&typeof f==='string'&&/^\d{4,6}$/.test(f)&&f.endsWith(top3)&&(id!=='lao_pattana'||f.length===6&&f.slice(2,4)===bottom2)?f:null})).sort((a,b)=>a.date.localeCompare(b.date)).slice(-10)
+const last=hist.at(-1),r=k===7?last:last?.date===target?last:null
+return [name,k,time,r?.top3,r?.bottom2,hist,id,preview?0:!raw||hist.length!==raw.length?4:r?0:k===7?4:packet.closed.includes(id)?3:packet.unknown.includes(id)?5:0,r?.full,r?.date]
 })
 const o=packet.opening
 opening.textContent='ใบเปิดฮานอย  ·  '+(Array.isArray(o)&&o.length===3&&o.every(x=>/^\d{3}$/.test(x))?o.join('   /   '):'ยังไม่มีข้อมูล')
