@@ -1392,6 +1392,8 @@ async function renderResults() {
   const note5=document.getElementById('v5Note'),v5=v5Ready&&sourcedDraw.v5;
   if(v5&&['run','win','triple','pair'].every(k=>typeof v5[k]==='string'&&v5[k])){
     for(const k of ['run','win','triple','pair'])document.getElementById(k+'V5').textContent=v5[k]+(k==='win'?bhTag:'');
+    note5.hidden=false;
+    note5.textContent=v5.source==='STAR5_TOP5'?'ใช้ STAR 5.0 อันดับ 1–5':'กำลังใช้สูตรเดิม 4 ช่อง · กรุณาอัปเดต Worker';
     copyTexts[4]=[heading23,dateLine23,divider,'สูตร V.5','🏃 รูด   '+v5.run,'🔅 วิน   '+v5.win+bhTag,'','เลข 3 ตัว',v5.triple,'เลข 2 ตัว',v5.pair,divider].join('\n');
   }else{
     copyBtns[4].disabled=true;note5.hidden=false;
@@ -1486,10 +1488,10 @@ h3{margin:0 0 9px;font-size:16px}[hidden]{display:none!important}.ranks small{di
 <h3>STAR 5.0 · เลขดิบ 5 อันดับแรก</h3>
 <div id="ranks" class="grid ranks" hidden><div><small>#1</small><span id="rank0"></span><b id="live0"></b></div><div><small>#2</small><span id="rank1"></span><b id="live1"></b></div><div><small>#3</small><span id="rank2"></span><b id="live2"></b></div><div><small>#4</small><span id="rank3"></span><b id="live3"></b></div><div><small>#5</small><span id="rank4"></span><b id="live4"></b></div></div>
 <p id="starNotice" hidden></p>
-<h3 class="separate">V.5 · วินและรูด</h3>
-<div class="grid"><div>MX3<b id="g0"></b></div><div>BR2<b id="g1"></b></div><div>R1<b id="g2"></b></div><div>Z2<b id="g3"></b></div><div>รูด STAT30<b id="run"></b></div></div>
+<div id="verified" hidden>
+<h3 class="separate">V.5 · รวมเลขตามอันดับ 1–5</h3>
 <div class="grid compare"><div>ก่อนตัดซ้ำ · <span id="n1"></span> ตัว<b id="before"></b></div><div>หลังตัดซ้ำ · <span id="n2"></span> ตัว<b id="after"></b></div></div>
-<p id="extra"></p><footer>วิน LIVE<b id="win"></b></footer></div></section>
+<p id="extra"></p><footer>วิน LIVE<b id="win"></b></footer><p style="text-align:center;margin:10px 0">รูด STAT30 · <span id="run"></span></p></div></div></section>
 </template>
 <script>
 window.nativeToolInitializers[5]=function(scope){
@@ -1539,7 +1541,12 @@ window.nativeToolInitializers[5]=function(scope){
    if(ready)five.forEach((x,i)=>{el('rank'+i).textContent=x.name;el('live'+i).textContent=x.digits});
    else el('starNotice').textContent=five===undefined?'อัปเดต Worker ของ Calculator เพื่อดู STAR 5.0':'ยังโหลดอันดับไม่ได้ กรุณากดโหลดใหม่';
    const {groups,raw,distinct,added,removed}=r.v5Detail;
-   groups.forEach((v,i)=>el('g'+i).textContent=v);
+   const verified=ready&&r.v5.source==='STAR5_TOP5'&&raw===five.map(x=>x.digits).join('');
+   el('verified').hidden=!verified;
+   if(ready&&!verified){
+    el('starNotice').hidden=false;
+    el('starNotice').textContent='ยังไม่ได้ใช้ 5 อันดับนี้จัดวิน กรุณาอัปเดต Worker ของ Calculator';
+   }
    for(const [k,v] of Object.entries({run:r.v5.run,win:r.v5.win,before:raw,after:distinct,n1:raw.length,n2:distinct.length}))el(k).textContent=v;
    const [y,m,d]=r.main[0].draw_date.split('-');
    msg.textContent='ข้อมูลถึงงวด '+d+'/'+m+'/'+(+y+543);
