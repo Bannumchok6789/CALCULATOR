@@ -3069,23 +3069,25 @@ button,select{background:#fff;color:#1d1d1f;border-color:#d1d1d6}
 #tg .digits .plain-number,#tg .number-line .plain-number{display:block;width:auto;min-height:0;background:none;border:0;border-radius:0;padding:0;text-align:left;color:#1d1d1f;font-size:clamp(16px,3.7vw,24px);font-weight:700;line-height:1.5;font-variant-numeric:tabular-nums;}
 @media(max-width:380px){#tg .result-card{padding:16px;}}
 </style><section><header><h2>🇹🇭 รัฐบาลไทย</h2>บ้านนำโชค 6789 · Calcu</header>
-<nav><select id="year" aria-label="ปี"><option value="">ทั้งสองปี</option><option>2569</option><option>2568</option></select><select id="mode" aria-label="วิธีจัดวิน"><option>วินเรียง 6 ตัว</option><option>วินรวม 5 สูตร</option></select><button id="reload">โหลดใหม่</button></nav>
+<nav><select id="year" aria-label="ปี"><option value="">ทุกปี</option><option>2570</option><option>2569</option><option>2568</option></select><select id="mode" aria-label="วิธีจัดวิน"><option>วินเรียง 6 ตัว</option><option>วินรวม 5 สูตร</option></select><button id="reload">โหลดใหม่</button></nav>
 <small id="state"></small><div id="tg"></div><button id="copy" disabled>คัดลอกแบบ TG</button><p id="note"></p>
 <table><thead><tr><th>วันที่</th><th>ผล</th><th>วิน 6 ตัว</th><th>ตรวจผล</th></tr></thead><tbody id="rows"></tbody></table><p>แตะแถวเพื่อดูทั้ง 5 สูตรและข้อความด้านบน · สถิติย้อนหลังไม่รับประกันผลในอนาคต</p></section></template>
 <script>window.nativeToolInitializers[6]=function(doc){
 const el=id=>doc.getElementById(id),fmt=d=>d.slice(8)+'/'+d.slice(5,7)+'/'+String(+d.slice(0,4)+543).slice(-2);
-let data;
+let data,loading=false;
 function render(){
 if(!data)return;
 const mode=el('mode').selectedIndex,rows=el('rows');rows.replaceChildren();
 let hit=0,total=0;
 for(const r of [data.live,...data.rows]){
-const v=r.result;if(v&&el('year').value&&+r.date.slice(0,4)+543!==+el('year').value)continue;
+const v=r.result,isLive=r===data.live,targetKnown=typeof data.targetDate==='string'&&data.targetDate===r.date;if(v&&el('year').value&&+r.date.slice(0,4)+543!==+el('year').value)continue;
 const {win,triple,pair}=r.choices[mode],six=[...win].join('-'),date=fmt(r.date);
 const checks=v?[['บน',v.slice(1,3)],['ล่าง',v.slice(3)]].filter(([k,n])=>[...n].every(d=>win.includes(d))).map(([k,n])=>'<span>'+k+' '+n+' ✅</span>').join(''):'–';
 if(v){total++;if(checks)hit++}
 const tr=rows.insertRow();tr.tabIndex=0;
-tr.innerHTML='<td>'+(v?date:data.online?'Live':'อ้างอิง')+'</td><td>'+(v?v.slice(0,3)+'-'+v.slice(3):'–')+'</td><td>'+six+'</td><td>'+(checks||'❌')+'</td>';
+const liveLabel=targetKnown?(data.online?'Live':'อ้างอิง')+' '+date:'Live · รอ Worker';
+const pending=targetKnown?(data.status==='WAIT_DC3'?'รอ DC3':data.online?'รอผล':'ออฟไลน์'):'–';
+tr.innerHTML='<td>'+(isLive?liveLabel:date)+'</td><td>'+(v?v.slice(0,3)+'-'+v.slice(3):pending)+'</td><td>'+six+'</td><td>'+(checks||'❌')+'</td>';
 function pick(){
 for(const t of rows.rows)t.classList.toggle('active',t===tr);
 const extra=win.includes('6')===win.includes('9')?'':win.includes('9')?'6':'9';
@@ -3103,7 +3105,7 @@ add(digits,'b','plain-number',win+(extra?'('+extra+')':''));
 for(const [label,nums] of [['เลข 3 ตัว',triple],['เลข 2 ตัว',pair]]){
  const block=add(resultCard,'div','sets','');add(block,'small','',label);const line=add(block,'div','number-line','');add(line,'b','plain-number',nums.split('-').join(' - '));
 }
-el('tg').dataset.copy=['🇹🇭 รัฐบาลไทย · '+(v?'งวด ':'ถัดจาก ')+date,...r.pairs.map((p,i)=>['T1','T15','K5','S1','R2'][i]+'   '+[...p].join('-')),'🔅 '+el('mode').value+'   '+six+(extra?' ('+extra+')':''),'🥇 เลข 3 ตัว\n'+triple,'🥇 เลข 2 ตัว\n'+pair,'🏠 บ้านนำโชค 6789 🍀'].join('\n');
+el('tg').dataset.copy=['🇹🇭 รัฐบาลไทย · '+(v||targetKnown?'งวด ':'ถัดจาก ')+date,...r.pairs.map((p,i)=>['T1','T15','K5','S1','R2'][i]+'   '+[...p].join('-')),'🔅 '+el('mode').value+'   '+six+(extra?' ('+extra+')':''),'🥇 เลข 3 ตัว\n'+triple,'🥇 เลข 2 ตัว\n'+pair,'🏠 บ้านนำโชค 6789 🍀'].join('\n');
 el('copy').disabled=false;el('copy').textContent='คัดลอกแบบ TG'}
 tr.onclick=()=>{pick();el('tg').scrollIntoView({block:'center'})};tr.onkeydown=e=>{if(e.key==='Enter')tr.click()};
 if(!v)pick()
@@ -3112,8 +3114,9 @@ el('note').textContent=(mode?'รวมตามลำดับสูตร ต�
 }
 el('mode').onchange=el('year').onchange=render;
 el('copy').onclick=async()=>{try{await navigator.clipboard.writeText(el('tg').dataset.copy);el('copy').textContent='คัดลอกแล้ว'}catch{el('copy').textContent='เลือกข้อความด้านบนเพื่อคัดลอก'}};
-async function load(){el('reload').disabled=true;el('state').textContent='กำลังตรวจผลล่าสุด…';try{data=await window.bnCalc('thaiSeq');render();el('state').textContent=(data.online?'DC3 · ':'ตรวจ DC3 ไม่ได้ ใช้ข้อมูลสำรอง · ')+'ฐานงวด '+fmt(data.live.date)}catch{el('state').textContent='โหลดไม่สำเร็จ ตรวจการเข้าสู่ระบบและรุ่น Worker'}finally{el('reload').disabled=false}}
-el('reload').onclick=load;load()
+async function load(quiet=false){if(loading)return;loading=true;el('reload').disabled=true;if(!quiet)el('state').textContent='กำลังตรวจผลล่าสุด…';try{const next=await window.bnCalc('thaiSeq');const changed=!data||JSON.stringify(data)!==JSON.stringify(next);data=next;if(changed)render();el('state').textContent=(data.online?'DC3 · ':'ตรวจ DC3 ไม่ได้ ใช้ข้อมูลสำรอง · ')+'ฐานงวด '+fmt(data.baseDate||data.live.date)+(data.targetDate?' · Live '+fmt(data.targetDate):' · กรุณาอัป Worker รุ่นล่าสุด')+(data.status==='WAIT_DC3'?' · รอผลบันทึกใน DC3':'')+(!data.online&&data.reason?' · '+data.reason:'')}catch{el('state').textContent='โหลดไม่สำเร็จ ตรวจการเข้าสู่ระบบและรุ่น Worker'}finally{loading=false;el('reload').disabled=false}}
+el('reload').onclick=()=>load();load();
+const refreshTimer=setInterval(()=>{const tg=el('tg');if(!tg||!tg.isConnected){clearInterval(refreshTimer);return}if(!document.hidden&&tg.getClientRects().length)load(true)},60000);
 };
 (()=>{
 const app=document.getElementById('siteApp'),main=app.querySelector('.workspace-main'),links=[...app.querySelectorAll('nav a')];
